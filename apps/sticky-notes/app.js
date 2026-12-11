@@ -3,6 +3,7 @@
 import * as store from '../_shared/store.js';
 
 const APP = 'sticky-notes';
+store.markUsed(APP);
 const KEY = 'notes';
 const COLORS = ['#fff59d', '#ffccbc', '#c5e1a5', '#b3e5fc', '#e1bee7'];
 const COLOR_NAMES = ['Yellow', 'Orange', 'Green', 'Blue', 'Purple'];
