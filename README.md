@@ -2,9 +2,11 @@
 
 A collection of small, client-side-only web apps. No server, no build step, no backend: every app runs entirely in the browser.
 
+Live at https://tersesquirrel.com/AppHub/
+
 ## Run
 
-Open `index.html` in a browser, or serve the folder with any static server:
+The apps use ES modules, so serve the folder over HTTP (opening `index.html` from disk won't load them):
 
 ```sh
 bunx serve .
@@ -12,14 +14,40 @@ bunx serve .
 
 ## Layout
 
-- `index.html` — hub page linking to each app
-- `apps/<name>/` — one folder per app (add as they're built)
+- `index.html`, `hub.js`: hub page with app cards and the suite backup
+- `apps/<id>/`: one folder per app
+- `apps/_shared/store.js`: the one storage module every app uses
+- `apps/_shared/registry.js`: the list of apps; the hub builds its cards from it
+
+## Storage
+
+All apps share one IndexedDB database (`apphub`, object store `kv`) through `apps/_shared/store.js`. Records are keyed by `[app, key]`, so a new app needs no schema change. Other tabs hear about changes over a `BroadcastChannel`.
+
+```js
+import * as store from '../_shared/store.js';
+
+await store.set('my-app', 'state', { anything: 'JSON-safe' });
+const state = await store.get('my-app', 'state');
+store.subscribe('my-app', () => reload()); // another tab or a hub import changed it
+```
+
+Rules for apps:
+
+- Store data only through `store.js`, never `localStorage`, so the suite backup covers it.
+- Values must be JSON-safe, so backups round-trip.
+- No per-app export or import: the hub's **Backup** section exports and imports any set of apps.
+
+## Adding an app
+
+1. Create `apps/<id>/` with its own `index.html`.
+2. Add one entry to `apps/_shared/registry.js`.
+3. Add a row to the table below.
 
 ## Apps
 
 | App | What it does |
 |---|---|
-| [Sticky Notes](apps/sticky-notes/) | Drag, resize and color notes. Saved in `localStorage`, with JSON export and import. |
+| [Sticky Notes](apps/sticky-notes/) | Drag, resize and color notes. |
 
 ## License
 

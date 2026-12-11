@@ -1,6 +1,9 @@
-// Sticky Notes: client-side only. State is an array of notes kept in localStorage.
+// Sticky Notes: client-side only. State is an array of notes kept in the shared AppHub store.
 
-const KEY = 'apphub.sticky.v1';
+import * as store from '../_shared/store.js';
+
+const APP = 'sticky-notes';
+const KEY = 'notes';
 const COLORS = ['#fff59d', '#ffccbc', '#c5e1a5', '#b3e5fc', '#e1bee7'];
 const COLOR_NAMES = ['Yellow', 'Orange', 'Green', 'Blue', 'Purple'];
 const SIZE = { w: 200, h: 200 };
@@ -9,7 +12,7 @@ const board = document.getElementById('board');
 const empty = document.getElementById('empty');
 const statusEl = document.getElementById('status');
 
-let notes = load();
+let notes = [];
 let newColor = COLORS[0];
 let saveTimer;
 let statusTimer;
@@ -44,10 +47,11 @@ function parseNotes(data) {
   return list.filter((n) => n && typeof n === 'object').map(normalize);
 }
 
-function load() {
+async function load() {
   try {
-    return parseNotes(JSON.parse(localStorage.getItem(KEY))) || [];
-  } catch {
+    return parseNotes(await store.get(APP, KEY)) || [];
+  } catch (e) {
+    status('Could not read saved notes: ' + e.message);
     return [];
   }
 }
@@ -60,25 +64,22 @@ function save() {
 function flush() {
   clearTimeout(saveTimer);
   saveTimer = undefined;
-  try {
-    localStorage.setItem(KEY, JSON.stringify(notes));
-  } catch {
-    status('Could not save: browser storage is full or blocked.');
-  }
+  return store.set(APP, KEY, notes).catch((e) => status('Could not save: ' + e.message));
 }
 
-addEventListener('pagehide', flush);
+addEventListener('pagehide', () => saveTimer && flush());
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'hidden') flush();
+  if (document.visibilityState === 'hidden' && saveTimer) flush();
 });
 
-// Another tab changed the notes: reload them, keeping the caret where it was.
-addEventListener('storage', (e) => {
-  if (e.key !== KEY) return;
+// Another tab (or a hub import) changed the notes: reload them, keeping the caret where it was.
+store.subscribe(APP, async () => {
   const active = document.activeElement;
   const id = active && active.closest && active.closest('.note')?.dataset.id;
   const sel = id && active.tagName === 'TEXTAREA' ? [active.selectionStart, active.selectionEnd] : null;
-  notes = load();
+  clearTimeout(saveTimer);
+  saveTimer = undefined;
+  notes = await load();
   render();
   if (id && sel) {
     const ta = board.querySelector(`.note[data-id="${CSS.escape(id)}"] textarea`);
@@ -258,46 +259,8 @@ COLORS.forEach((c, i) => {
   swatches.append(b);
 });
 
-// Export / import as JSON.
-document.getElementById('export').addEventListener('click', () => {
-  flush();
-  const data = { app: 'apphub-sticky-notes', version: 1, exported: new Date().toISOString(), notes };
-  const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `sticky-notes-${new Date().toISOString().slice(0, 10)}.json`;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-  status(`Exported ${notes.length} note${notes.length === 1 ? '' : 's'}.`);
-});
-
-const fileInput = document.getElementById('import-file');
-document.getElementById('import').addEventListener('click', () => fileInput.click());
-fileInput.addEventListener('change', async () => {
-  const file = fileInput.files[0];
-  fileInput.value = '';
-  if (!file) return;
-  let incoming;
-  try {
-    incoming = parseNotes(JSON.parse(await file.text()));
-  } catch {
-    incoming = null;
-  }
-  if (!incoming) {
-    status('That file is not a Sticky Notes export.');
-    return;
-  }
-  // Merge by id: imported notes replace notes with the same id, the rest are added on top.
-  const byId = new Map(notes.map((n) => [n.id, n]));
-  let z = topZ();
-  for (const n of incoming) byId.set(n.id, { ...n, z: ++z });
-  notes = [...byId.values()];
-  render();
-  flush();
-  status(`Imported ${incoming.length} note${incoming.length === 1 ? '' : 's'}.`);
-});
-
+notes = await load();
 render();
 
 // Test hook: lets an automated check reach the app's state without touching it otherwise.
-window.__stickyNotes = { get notes() { return notes; }, addNote, flush, KEY };
+window.__stickyNotes = { get notes() { return notes; }, addNote, flush, APP, KEY, ready: true };
