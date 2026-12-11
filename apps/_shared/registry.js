@@ -20,4 +20,10 @@ export const APPS = [
     path: 'apps/interval-timer/',
     blurb: 'Work and break intervals with sets, a prepare countdown and beeps.',
   },
+  {
+    id: 'unit-price',
+    name: 'Unit Price',
+    path: 'apps/unit-price/',
+    blurb: 'Compare price per unit and see which item is the best deal.',
+  },
 ];

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Unit Price · AppHub</title>
+  <meta name="description" content="Compare price per unit across items and see which is the best deal.">
+  <link rel="stylesheet" href="../_shared/base.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="toolbar">
+    <div class="title-row">
+      <h1>Unit Price</h1>
+      <a class="back" href="../../">← AppHub</a>
+    </div>
+    <div class="actions">
+      <button id="add" class="primary" type="button">+ Add item</button>
+      <span class="spacer"></span>
+      <button id="clear" type="button">Clear</button>
+    </div>
+  </header>
+
+  <main>
+    <ol id="items"></ol>
+  </main>
+
+  <footer class="footer">
+    <span id="status" role="status"></span>
+    <span>Price ÷ units. Use the same unit (g, ml, count…) on every row. Saved in this browser only.</span>
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
