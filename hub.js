@@ -1,4 +1,5 @@
-// AppHub page: one card per app, built from the registry, sorted by most recently used,
+// AppHub page: one card per app, built from the registry, sorted by most recently used
+// (never-used apps follow alphabetically),
 // with a fuzzy search box on top.
 
 import { APPS } from './apps/_shared/registry.js';
@@ -73,7 +74,7 @@ function nameWithMarks(name, hits) {
 
 function render() {
   const query = q.value.trim();
-  const byRecent = (a, b) => (recent[b.id] || 0) - (recent[a.id] || 0) || APPS.indexOf(a) - APPS.indexOf(b);
+  const byRecent = (a, b) => (recent[b.id] || 0) - (recent[a.id] || 0) || a.name.localeCompare(b.name);
   let shown = APPS.map((app) => ({ app, r: query ? rank(app, query) : { score: 0, nameHits: new Set() } }))
     .filter((x) => x.r)
     .sort((x, y) => y.r.score - x.r.score || byRecent(x.app, y.app));
