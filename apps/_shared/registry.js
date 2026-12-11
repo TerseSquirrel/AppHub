@@ -20,4 +20,10 @@ export const APPS = [
     path: 'apps/interval-timer/',
     blurb: 'Work and break intervals with sets, a prepare countdown and beeps.',
   },
+  {
+    id: 'about',
+    name: 'About',
+    path: 'apps/about/',
+    blurb: 'Version, copyright and links to TerseSquirrel.com and the source on GitHub.',
+  },
 ];
