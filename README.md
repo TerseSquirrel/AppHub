@@ -14,7 +14,8 @@ bunx serve .
 
 ## Layout
 
-- `index.html`, `hub.js`: hub page with app cards and the suite backup
+- `index.html`, `hub.js`: hub page with app cards
+- `backup.html`, `backup.js`: backup and restore for every app's data
 - `apps/<id>/`: one folder per app
 - `apps/_shared/store.js`: the one storage module every app uses
 - `apps/_shared/registry.js`: the list of apps; the hub builds its cards from it
@@ -35,7 +36,7 @@ Rules for apps:
 
 - Store data only through `store.js`, never `localStorage`, so the suite backup covers it.
 - Values must be JSON-safe, so backups round-trip.
-- No per-app export or import: the hub's **Backup** section exports and imports any set of apps.
+- No backup UI inside apps: `backup.html`, linked from the hub, exports and imports any set of apps.
 
 ## Adding an app
 
