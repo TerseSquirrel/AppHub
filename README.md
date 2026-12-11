@@ -44,17 +44,17 @@ Rules for apps:
 
 1. Create `apps/<id>/` with its own `index.html`.
 2. Add one entry to `apps/_shared/registry.js`.
-3. Add a row to the table below.
+3. Add a row to the table below, in alphabetical order.
 
 ## Apps
 
 | App | What it does |
 |---|---|
+| [About](apps/about/) | Version, copyright and links. The version lives in `apps/_shared/version.js`. |
+| [Interval Timer](apps/interval-timer/) | Work and break intervals with sets, prepare and cooldown, beeps and a fullscreen run screen. Based on [damonachey/IntervalTimer](https://github.com/damonachey/IntervalTimer). |
 | [Sticky Notes](apps/sticky-notes/) | Drag, resize and color notes. |
 | [Time Tracker](apps/time-tracker/) | Named stopwatches, one running at a time. Based on [damonachey/TimeTracker](https://github.com/damonachey/TimeTracker). |
-| [Interval Timer](apps/interval-timer/) | Work and break intervals with sets, prepare and cooldown, beeps and a fullscreen run screen. Based on [damonachey/IntervalTimer](https://github.com/damonachey/IntervalTimer). |
 | [Unit Price](apps/unit-price/) | Compare price per unit across items; the cheapest is labelled Best. |
-| [About](apps/about/) | Version, copyright and links. The version lives in `apps/_shared/version.js`. |
 
 ## License
 
