@@ -1,5 +1,5 @@
 // Interval Timer: work/break intervals with sets, a prepare countdown and a cooldown.
-// Timers and defaults live in the shared AppHub store. Durations are whole seconds.
+// Timers live in the shared AppHub store; each carries its own prepare and cooldown. Durations are whole seconds.
 //
 // Timing is deadline-based (each phase ends at a fixed epoch ms), so it does not drift and
 // catches up correctly after a throttled background tab.
@@ -14,7 +14,6 @@ const $ = (id) => document.getElementById(id);
 const list = $('timers');
 
 let timers = [];
-let settings = { ...FACTORY };
 let saveTimer;
 let statusTimer;
 
@@ -41,7 +40,7 @@ function status(msg) {
 }
 
 function totalSeconds(t) {
-  return settings.prepare + t.sets * t.work + (t.sets - 1) * t.rest + settings.cooldown;
+  return t.prepare + t.sets * t.work + (t.sets - 1) * t.rest + t.cooldown;
 }
 
 // ---------- storage ----------
@@ -53,24 +52,14 @@ function normTimer(t) {
     sets: clamp(t.sets ?? FACTORY.sets, LIMITS.sets),
     work: clamp(t.work ?? FACTORY.work, LIMITS.work),
     rest: clamp(t.rest ?? FACTORY.rest, LIMITS.duration),
-  };
-}
-
-function normSettings(s) {
-  s = s && typeof s === 'object' ? s : {};
-  return {
-    sets: clamp(s.sets ?? FACTORY.sets, LIMITS.sets),
-    work: clamp(s.work ?? FACTORY.work, LIMITS.work),
-    rest: clamp(s.rest ?? FACTORY.rest, LIMITS.duration),
-    prepare: clamp(s.prepare ?? FACTORY.prepare, LIMITS.lead),
-    cooldown: clamp(s.cooldown ?? FACTORY.cooldown, LIMITS.lead),
+    prepare: clamp(t.prepare ?? FACTORY.prepare, LIMITS.lead),
+    cooldown: clamp(t.cooldown ?? FACTORY.cooldown, LIMITS.lead),
   };
 }
 
 async function load() {
   try {
-    const [t, s] = await Promise.all([store.get(APP, 'timers'), store.get(APP, 'settings')]);
-    settings = normSettings(s);
+    const t = await store.get(APP, 'timers');
     if (t === undefined) {
       // First visit: start with one timer, as the original did.
       timers = [newTimer()];
@@ -103,8 +92,10 @@ store.subscribe(APP, async () => {
   render();
 });
 
+// A new timer copies the one at the top of the list, so there is no separate defaults screen.
 function newTimer() {
-  return { id: uid(), name: 'Timer', sets: settings.sets, work: settings.work, rest: settings.rest };
+  const { sets, work, rest, prepare, cooldown } = timers[0] ?? FACTORY;
+  return { id: uid(), name: 'Timer', sets, work, rest, prepare, cooldown };
 }
 
 // ---------- number fields ----------
@@ -182,6 +173,8 @@ function field(label, kind, get, set, limits) {
 
 // ---------- timer cards ----------
 
+const open = new Set(); // cards whose prepare/cooldown rows are showing
+
 function render() {
   list.replaceChildren(...timers.map(card));
   $('empty').hidden = timers.length > 0;
@@ -232,7 +225,25 @@ function card(t) {
     saveNow();
     render();
   });
-  head.append(rename, del);
+  const extra = el(
+    'div',
+    { className: 'extra', hidden: !open.has(t.id) },
+    field('Prepare', 'count', () => t.prepare, change('prepare'), LIMITS.lead),
+    field('Cooldown', 'count', () => t.cooldown, change('cooldown'), LIMITS.lead),
+  );
+  const more = el('button', { type: 'button', className: 'icon more', textContent: '⚙', title: 'Prepare and cooldown' });
+  more.setAttribute('aria-label', `Prepare and cooldown for ${t.name}`);
+  const syncMore = () => {
+    more.classList.toggle('on', !extra.hidden);
+    more.setAttribute('aria-expanded', String(!extra.hidden));
+  };
+  more.addEventListener('click', () => {
+    extra.hidden = !extra.hidden;
+    open[extra.hidden ? 'delete' : 'add'](t.id);
+    syncMore();
+  });
+  syncMore();
+  head.append(rename, more, del);
 
   const start = el('button', { type: 'button', className: 'primary start', textContent: '▶ Start' });
   start.addEventListener('click', () => startRun(t));
@@ -245,6 +256,7 @@ function card(t) {
     field('Sets', 'count', () => t.sets, change('sets'), LIMITS.sets),
     field('Work', 'duration', () => t.work, change('work'), LIMITS.work),
     field('Break', 'duration', () => t.rest, change('rest'), LIMITS.duration),
+    extra,
     el('div', { className: 'timer-foot' }, total, start),
   );
   box.dataset.id = t.id;
@@ -257,32 +269,6 @@ $('add').addEventListener('click', () => {
   saveNow();
   render();
   list.querySelector('.timer .edit')?.click();
-});
-
-// ---------- defaults dialog ----------
-
-const dialog = $('defaults');
-let draft = null;
-
-$('settings').addEventListener('click', () => {
-  draft = { ...settings };
-  $('defaults-fields').replaceChildren(
-    field('Sets', 'count', () => draft.sets, (v) => (draft.sets = v), LIMITS.sets),
-    field('Work', 'duration', () => draft.work, (v) => (draft.work = v), LIMITS.work),
-    field('Break', 'duration', () => draft.rest, (v) => (draft.rest = v), LIMITS.duration),
-    field('Prepare', 'count', () => draft.prepare, (v) => (draft.prepare = v), LIMITS.lead),
-    field('Cooldown', 'count', () => draft.cooldown, (v) => (draft.cooldown = v), LIMITS.lead),
-  );
-  dialog.showModal();
-});
-
-dialog.addEventListener('close', async () => {
-  if (dialog.returnValue !== 'save' || !draft) return;
-  settings = normSettings(draft);
-  draft = null;
-  await store.set(APP, 'settings', settings).catch((e) => status('Could not save: ' + e.message));
-  render(); // totals include prepare and cooldown
-  status('Defaults saved.');
 });
 
 // ---------- run screen ----------
@@ -314,12 +300,12 @@ const longBeep = () => beep(1200, 0.8, 'square', 0.25);
 
 function buildPlan(t) {
   const plan = [];
-  if (settings.prepare > 0) plan.push({ phase: 'prepare', dur: settings.prepare, set: 0 });
+  if (t.prepare > 0) plan.push({ phase: 'prepare', dur: t.prepare, set: 0 });
   for (let i = 1; i <= t.sets; i++) {
     plan.push({ phase: 'work', dur: t.work, set: i });
     if (i < t.sets && t.rest > 0) plan.push({ phase: 'break', dur: t.rest, set: i });
   }
-  if (settings.cooldown > 0) plan.push({ phase: 'cooldown', dur: settings.cooldown, set: t.sets });
+  if (t.cooldown > 0) plan.push({ phase: 'cooldown', dur: t.cooldown, set: t.sets });
   return plan;
 }
 
@@ -441,7 +427,6 @@ render();
 // Test hook: lets an automated check reach state and fast-forward the clock.
 window.__intervalTimer = {
   get timers() { return timers; },
-  get settings() { return settings; },
   get run() { return run; },
   advance(ms) { timeShift += ms; tick(); },
   ready: true,

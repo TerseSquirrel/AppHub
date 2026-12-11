@@ -68,6 +68,8 @@ main {
 
 .icon:hover { color: rgb(var(--accent)); background: rgb(var(--accent) / 0.1); }
 .icon.del:hover { color: var(--danger); }
+.icon.more.on { color: rgb(var(--accent)); background: rgb(var(--accent) / 0.12); }
+.extra { border-top: 1px dashed rgb(var(--accent) / 0.3); margin-top: 0.3rem; padding-top: 0.3rem; }
 
 .field {
   display: grid;
@@ -88,6 +90,7 @@ main {
 .stepper {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 0.5rem;
 }
 
@@ -103,8 +106,10 @@ main {
   user-select: none;
 }
 
+/* Fixed width keeps − and + close to the number and lined up from row to row. */
 .value {
-  flex: 1;
+  flex: none;
+  width: 7.5rem;
   display: flex;
   justify-content: center;
   align-items: baseline;
@@ -141,22 +146,6 @@ main {
 .timer-total b { color: var(--fg); font-variant-numeric: tabular-nums; }
 
 .start { padding: 0.55rem 1.4rem; font-weight: 600; }
-
-/* ---------- defaults dialog ---------- */
-
-dialog {
-  width: min(26rem, calc(100% - 2rem));
-  padding: 1rem 1.25rem;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--bar);
-  color: var(--fg);
-}
-
-dialog::backdrop { background: rgb(0 0 0 / 0.45); }
-dialog h2 { margin: 0; font-size: 1.15rem; }
-dialog .hint { margin: 0.25rem 0 0.75rem; color: var(--muted); font-size: 0.85rem; }
-.dialog-actions { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1rem; }
 
 /* ---------- run screen ---------- */
 
