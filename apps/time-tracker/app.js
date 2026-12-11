@@ -6,6 +6,7 @@
 import * as store from '../_shared/store.js';
 
 const APP = 'time-tracker';
+store.markUsed(APP);
 const KEY = 'trackers';
 
 const list = document.getElementById('trackers');

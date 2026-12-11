@@ -38,6 +38,7 @@ Rules for apps:
 - Store data only through `store.js`, never `localStorage`, so the suite backup covers it.
 - Values must be JSON-safe, so backups round-trip.
 - No backup UI inside apps: `backup.html`, linked from the hub, exports and imports any set of apps.
+- Call `store.markUsed(APP)` once at startup. The hub sorts apps by most recently used.
 
 ## Adding an app
 

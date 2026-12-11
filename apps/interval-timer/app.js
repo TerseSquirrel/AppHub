@@ -7,6 +7,7 @@
 import * as store from '../_shared/store.js';
 
 const APP = 'interval-timer';
+store.markUsed(APP);
 const LIMITS = { sets: [1, 99], duration: [0, 99 * 60 + 59], work: [1, 99 * 60 + 59], lead: [0, 99] };
 const FACTORY = { sets: 1, work: 30, rest: 15, prepare: 5, cooldown: 5 };
 

@@ -116,6 +116,25 @@ export function subscribe(app, cb) {
   return () => channel.removeEventListener('message', onMsg);
 }
 
+// ---------- recently used (the hub sorts by this) ----------
+
+// Each app calls markUsed(APP) once when it opens. Stored as hub/recent = { [app]: epoch ms }.
+export async function markUsed(app) {
+  checkApp(app);
+  try {
+    const recent = (await get('hub', 'recent')) || {};
+    recent[app] = Date.now();
+    await set('hub', 'recent', recent);
+  } catch {
+    // Ordering is a nicety; never let it break an app.
+  }
+}
+
+export async function recent() {
+  const r = await get('hub', 'recent');
+  return r && typeof r === 'object' ? r : {};
+}
+
 // ---------- suite API (used by the hub) ----------
 
 // { [app]: { keys, bytes, updated } } for every app with data.
