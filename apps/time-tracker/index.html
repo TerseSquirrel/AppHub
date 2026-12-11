@@ -10,17 +10,23 @@
 </head>
 <body>
   <header class="toolbar">
-    <a class="back" href="../../">← AppHub</a>
-    <h1>Time Tracker</h1>
-    <button id="add" class="primary" type="button">+ Add tracker</button>
-    <span class="spacer"></span>
-    <button id="reset" type="button">Reset all</button>
+    <div class="title-row">
+      <h1>Time Tracker</h1>
+      <a class="back" href="../../">← AppHub</a>
+    </div>
+    <div class="actions">
+      <button id="add" class="primary" type="button">+ Add tracker</button>
+    </div>
   </header>
 
   <main>
     <ol id="trackers" aria-label="Trackers"></ol>
     <p id="empty">No trackers yet. Press <strong>+ Add tracker</strong>.</p>
-    <p id="total" hidden>Total <span class="time" id="total-time">00:00:00</span></p>
+    <div id="total" hidden>
+      <span>Total</span>
+      <span class="time" id="total-time">00:00:00</span>
+      <button id="reset" type="button">Reset all</button>
+    </div>
   </main>
 
   <footer class="footer">

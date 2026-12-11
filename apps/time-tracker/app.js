@@ -115,7 +115,7 @@ function status(msg) {
 function render() {
   list.replaceChildren(...trackers.map(row));
   empty.hidden = trackers.length > 0;
-  total.hidden = trackers.length < 2;
+  total.hidden = trackers.length === 0;
   tick();
 }
 

@@ -96,8 +96,8 @@ main {
 
 #total {
   display: flex;
-  justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
+  gap: 1rem;
   margin: 1rem 0 0;
   padding: 0.6rem 1rem;
   border-top: 1px solid var(--border);
@@ -105,3 +105,4 @@ main {
 }
 
 #total .time { color: var(--fg); }
+#total #reset { margin-left: auto; }
