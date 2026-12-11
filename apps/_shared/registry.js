@@ -14,4 +14,10 @@ export const APPS = [
     path: 'apps/time-tracker/',
     blurb: 'Named stopwatches, one running at a time. Keeps counting when the tab is closed.',
   },
+  {
+    id: 'interval-timer',
+    name: 'Interval Timer',
+    path: 'apps/interval-timer/',
+    blurb: 'Work and break intervals with sets, a prepare countdown and beeps.',
+  },
 ];

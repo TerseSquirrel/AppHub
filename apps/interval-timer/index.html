@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Interval Timer · AppHub</title>
+  <meta name="description" content="Work and break intervals with sets, a prepare countdown and beeps. Saved in your browser.">
+  <link rel="stylesheet" href="../_shared/base.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="toolbar">
+    <div class="title-row">
+      <h1>Interval Timer</h1>
+      <a class="back" href="../../">← AppHub</a>
+    </div>
+    <div class="actions">
+      <button id="add" class="primary" type="button">+ Add timer</button>
+      <span class="spacer"></span>
+      <button id="settings" type="button" aria-label="Defaults" title="Defaults">⚙ Defaults</button>
+    </div>
+  </header>
+
+  <main>
+    <div id="timers"></div>
+    <p id="empty" hidden>No timers yet. Press <strong>+ Add timer</strong>.</p>
+  </main>
+
+  <footer class="footer">
+    <span id="status" role="status"></span>
+    <span>Saved in this browser only. Keep this tab open while a timer runs.</span>
+  </footer>
+
+  <dialog id="defaults" aria-labelledby="defaults-title">
+    <form method="dialog">
+      <h2 id="defaults-title">Defaults</h2>
+      <p class="hint">New timers start with these. Prepare and cooldown apply to every timer.</p>
+      <div id="defaults-fields"></div>
+      <div class="dialog-actions">
+        <button value="cancel" type="submit">Cancel</button>
+        <button value="save" class="primary" type="submit">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="run" class="run prepare" role="dialog" aria-modal="true" aria-label="Timer running" hidden>
+    <div class="run-name" id="run-name"></div>
+    <div class="run-sets" id="run-sets"></div>
+    <div class="run-time" id="run-time" aria-live="off">00:00</div>
+    <div class="run-phase" id="run-phase" aria-live="polite"></div>
+    <div class="run-controls">
+      <button id="run-pause" type="button" class="run-btn">Pause</button>
+      <button id="run-end" type="button" class="run-btn end" hidden>End</button>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

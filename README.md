@@ -51,6 +51,7 @@ Rules for apps:
 |---|---|
 | [Sticky Notes](apps/sticky-notes/) | Drag, resize and color notes. |
 | [Time Tracker](apps/time-tracker/) | Named stopwatches, one running at a time. Based on [damonachey/TimeTracker](https://github.com/damonachey/TimeTracker). |
+| [Interval Timer](apps/interval-timer/) | Work and break intervals with sets, prepare and cooldown, beeps and a fullscreen run screen. Based on [damonachey/IntervalTimer](https://github.com/damonachey/IntervalTimer). |
 
 ## License
 
