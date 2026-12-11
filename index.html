@@ -10,7 +10,9 @@
     h1 { margin-bottom: 0.25rem; }
     .tagline { margin-top: 0; opacity: 0.7; }
     ul { list-style: none; padding: 0; display: grid; gap: 0.75rem; }
-    .empty { opacity: 0.6; font-style: italic; }
+    .card { display: block; padding: 0.9rem 1rem; border: 1px solid #8884; border-radius: 8px; color: inherit; text-decoration: none; }
+    .card:hover { border-color: #2563eb; }
+    .card span { display: block; opacity: 0.75; font-size: 0.9rem; }
   </style>
 </head>
 <body>
@@ -20,7 +22,12 @@
   </header>
   <main>
     <ul id="apps">
-      <li class="empty">No apps yet.</li>
+      <li>
+        <a class="card" href="apps/sticky-notes/">
+          <strong>Sticky Notes</strong>
+          <span>Drag, resize and color notes. Saved in your browser; export to back up.</span>
+        </a>
+      </li>
     </ul>
   </main>
 </body>

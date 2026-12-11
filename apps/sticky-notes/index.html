@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sticky Notes · AppHub</title>
+  <meta name="description" content="Sticky notes that live in your browser. No account, no server.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="toolbar">
+    <a class="back" href="../../">← AppHub</a>
+    <h1>Sticky Notes</h1>
+    <div class="swatches" role="radiogroup" aria-label="Color for new notes"></div>
+    <button id="new" class="primary" type="button">+ New note</button>
+    <span class="spacer"></span>
+    <button id="export" type="button">Export</button>
+    <button id="import" type="button">Import</button>
+    <input id="import-file" type="file" accept="application/json,.json" hidden>
+  </header>
+
+  <main id="board" aria-label="Notes board">
+    <p id="empty">Double-click anywhere, or press <strong>+ New note</strong>.</p>
+  </main>
+
+  <footer class="footer">
+    <span id="status" role="status"></span>
+    <span>Notes are saved in this browser only. Use Export to back them up or move them.</span>
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

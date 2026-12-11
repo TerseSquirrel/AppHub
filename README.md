@@ -15,6 +15,12 @@ bunx serve .
 - `index.html` — hub page linking to each app
 - `apps/<name>/` — one folder per app (add as they're built)
 
+## Apps
+
+| App | What it does |
+|---|---|
+| [Sticky Notes](apps/sticky-notes/) | Drag, resize and color notes. Saved in `localStorage`, with JSON export and import. |
+
 ## License
 
 [MIT](LICENSE)
