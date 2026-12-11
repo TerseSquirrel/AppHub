@@ -26,4 +26,10 @@ export const APPS = [
     path: 'apps/unit-price/',
     blurb: 'Compare price per unit and see which item is the best deal.',
   },
+  {
+    id: 'about',
+    name: 'About',
+    path: 'apps/about/',
+    blurb: 'Version, copyright and links to TerseSquirrel.com and the source on GitHub.',
+  },
 ];
