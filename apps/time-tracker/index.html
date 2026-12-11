@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Time Tracker · AppHub</title>
+  <meta name="description" content="Named stopwatches, one running at a time. Saved in your browser.">
+  <link rel="stylesheet" href="../_shared/base.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="toolbar">
+    <div class="title-row">
+      <h1>Time Tracker</h1>
+      <a class="back" href="../../">← AppHub</a>
+    </div>
+    <div class="actions">
+      <button id="add" class="primary" type="button">+ Add tracker</button>
+    </div>
+  </header>
+
+  <main>
+    <ol id="trackers" aria-label="Trackers"></ol>
+    <p id="empty">No trackers yet. Press <strong>+ Add tracker</strong>.</p>
+    <div id="total" hidden>
+      <span>Total</span>
+      <span class="time" id="total-time">00:00:00</span>
+      <button id="reset" type="button">Reset all</button>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <span id="status" role="status"></span>
+    <span>Click a tracker to start or pause it. Only one runs at a time. Saved in this browser only.</span>
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

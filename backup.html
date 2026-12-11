@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Backup · AppHub</title>
+  <style>
+    :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+    body { max-width: 48rem; margin: 0 auto; padding: 2rem 1rem; line-height: 1.5; }
+    .title-row { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+    h1 { margin: 0 0 0.25rem; font-size: 1.5rem; }
+    .back { opacity: 0.7; color: inherit; text-decoration: none; white-space: nowrap; }
+    .back:hover { text-decoration: underline; }
+    .muted { opacity: 0.7; font-size: 0.9rem; }
+    table { width: 100%; border-collapse: collapse; margin: 0.5rem 0 1rem; }
+    th, td { text-align: left; padding: 0.4rem 0.5rem; border-bottom: 1px solid #8883; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+    button { font: inherit; padding: 0.35rem 0.75rem; border: 1px solid #8886; border-radius: 6px; background: transparent; color: inherit; cursor: pointer; }
+    button.primary { background: #2563eb; border-color: #2563eb; color: #fff; }
+    button:disabled { opacity: 0.5; cursor: default; }
+    #import-panel { margin-top: 1rem; padding: 0.75rem 1rem; border: 1px solid #d97706; border-radius: 8px; }
+    #status:not(:empty) { font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="title-row">
+    <h1>Backup &amp; restore</h1>
+    <a class="back" href="./">← AppHub</a>
+  </div>
+  <p class="muted">All app data lives in this browser only. Export it to a file to back it up or move it to another browser.</p>
+  <p class="muted" id="storage-info"></p>
+
+  <table>
+    <thead><tr><th><input type="checkbox" id="all" checked aria-label="Select all apps"></th><th>App</th><th class="num">Size</th><th>Last change</th></tr></thead>
+    <tbody id="usage"></tbody>
+  </table>
+
+  <div class="actions">
+    <button id="export" class="primary" type="button">Export selected</button>
+    <button id="import" type="button">Import…</button>
+    <input id="import-file" type="file" accept="application/json,.json" hidden>
+    <button id="persist" type="button" hidden>Keep data permanently</button>
+    <span id="status" role="status"></span>
+  </div>
+
+  <div id="import-panel" hidden>
+    <p><strong>Import from <span id="import-name"></span></strong><br>
+      <span class="muted">Ticked apps have their data here replaced by the file's. Unticked apps are left alone.</span></p>
+    <table><tbody id="import-apps"></tbody></table>
+    <div class="actions">
+      <button id="import-go" class="primary" type="button">Replace ticked apps</button>
+      <button id="import-cancel" type="button">Cancel</button>
+    </div>
+  </div>
+
+  <script type="module" src="backup.js"></script>
+</body>
+</html>

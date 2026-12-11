@@ -1,0 +1,88 @@
+/* Sticky Notes: board and notes. Page frame, toolbar and buttons come from ../_shared/base.css. */
+
+:root {
+  --bg: #f4f1ea;
+  --dot: #d8d2c4;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #1d1f23; --dot: #33363d; }
+}
+
+.swatches { display: flex; gap: 0.3rem; }
+
+.swatch {
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid transparent;
+}
+
+.swatch[aria-checked="true"] { border-color: var(--fg); }
+
+#board {
+  position: relative;
+  flex: 1;
+  overflow: auto;
+  background-image: radial-gradient(var(--dot) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+#empty {
+  position: absolute;
+  inset: 40% 0 auto;
+  text-align: center;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.note {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  min-width: 120px;
+  min-height: 100px;
+  resize: both;
+  overflow: hidden;
+  color: #222;
+  border-radius: 4px;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.2);
+}
+
+.note:focus-within { box-shadow: 0 4px 14px rgb(0 0 0 / 0.3); }
+
+.note .bar {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.2rem;
+  background: rgb(0 0 0 / 0.06);
+  cursor: grab;
+  touch-action: none;
+}
+
+.note .bar:active { cursor: grabbing; }
+
+.note .bar button {
+  border: 0;
+  padding: 0 0.45rem;
+  line-height: 1.4;
+  color: #444;
+  font-size: 1rem;
+}
+
+.note .bar button:hover { background: rgb(0 0 0 / 0.1); }
+
+.note textarea {
+  flex: 1;
+  width: 100%;
+  padding: 0.5rem 0.6rem;
+  border: 0;
+  outline: 0;
+  resize: none;
+  background: transparent;
+  color: inherit;
+  font: 0.95rem/1.4 system-ui, sans-serif;
+}
+
+.note textarea::placeholder { color: rgb(0 0 0 / 0.4); }

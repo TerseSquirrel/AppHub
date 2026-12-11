@@ -1,0 +1,108 @@
+/* Time Tracker: tracker list. Page frame, toolbar and buttons come from ../_shared/base.css. */
+
+main {
+  flex: 1;
+  overflow: auto;
+  /* full-width scroller (scrollbar at the window edge), content held to a 40rem column */
+  padding: 1rem max(1rem, calc((100% - 40rem) / 2));
+}
+
+#trackers {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+}
+
+.tracker {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border: 1px solid rgb(var(--accent) / 0.3);
+  border-radius: 8px;
+  background: rgb(var(--accent) / 0.06);
+}
+
+.tracker.running {
+  border-color: rgb(var(--accent));
+  background: rgb(var(--accent) / 0.18);
+}
+
+.toggle {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 0.6rem 0.75rem;
+  border: 0;
+  text-align: left;
+}
+
+.toggle:hover { background: rgb(var(--accent) / 0.1); }
+
+.state {
+  flex: none;
+  width: 1.6rem;
+  height: 1.6rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgb(var(--accent) / 0.15);
+  color: rgb(var(--accent));
+  font-size: 0.75rem;
+}
+
+.running .state { background: var(--primary); color: #fff; }
+
+.time {
+  font-variant-numeric: tabular-nums;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tracker input {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid rgb(var(--accent));
+  border-radius: 6px;
+  background: var(--bar);
+  color: inherit;
+}
+
+.icon {
+  border: 0;
+  padding: 0.3rem 0.55rem;
+  font-size: 1.05rem;
+  color: var(--muted);
+}
+
+.icon:hover { color: rgb(var(--accent)); background: rgb(var(--accent) / 0.1); }
+.icon.del:hover { color: var(--danger); }
+
+#empty { margin: 3rem 0; text-align: center; color: var(--muted); }
+
+#total {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 1rem 0 0;
+  padding: 0.6rem 1rem;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+}
+
+#total .time { color: var(--fg); }
+#total #reset { margin-left: auto; }

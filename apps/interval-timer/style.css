@@ -1,0 +1,207 @@
+/* Interval Timer: timer cards, defaults dialog, fullscreen run screen.
+   Page frame, toolbar and buttons come from ../_shared/base.css. */
+
+:root {
+  --prepare: #d97706;
+  --work: #16a34a;
+  --break: #2563eb;
+  --cooldown: #7c3aed;
+}
+
+main {
+  flex: 1;
+  overflow: auto;
+  padding: 1rem max(1rem, calc((100% - 40rem) / 2));
+}
+
+#timers {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+#empty { margin: 3rem 0; text-align: center; color: var(--muted); }
+
+/* ---------- timer card ---------- */
+
+.timer {
+  padding: 0.75rem;
+  border: 1px solid rgb(var(--accent) / 0.3);
+  border-radius: 10px;
+  background: rgb(var(--accent) / 0.06);
+}
+
+.timer-head {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-bottom: 0.5rem;
+}
+
+.timer-name {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.timer-head input {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  font-weight: 600;
+  padding: 0.3rem 0.5rem;
+  border: 1px solid rgb(var(--accent));
+  border-radius: 6px;
+  background: var(--bar);
+  color: inherit;
+}
+
+.icon {
+  border: 0;
+  padding: 0.3rem 0.55rem;
+  font-size: 1.05rem;
+  color: var(--muted);
+}
+
+.icon:hover { color: rgb(var(--accent)); background: rgb(var(--accent) / 0.1); }
+.icon.del:hover { color: var(--danger); }
+.icon.more.on { color: rgb(var(--accent)); background: rgb(var(--accent) / 0.12); }
+.extra { border-top: 1px dashed rgb(var(--accent) / 0.3); margin-top: 0.3rem; padding-top: 0.3rem; }
+
+.field {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 0;
+}
+
+.field-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.stepper .step {
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  font-size: 1.25rem;
+  line-height: 1;
+  border-radius: 50%;
+  background: var(--bar);
+  touch-action: manipulation;
+  user-select: none;
+}
+
+/* Fixed width keeps − and + close to the number and lined up from row to row. */
+.value {
+  flex: none;
+  width: 7.5rem;
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 1.3rem;
+  font-weight: 600;
+}
+
+.value input {
+  width: 2.6ch;
+  padding: 0.1rem 0;
+  border: 0;
+  border-bottom: 1px dashed var(--border);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: center;
+  -moz-appearance: textfield;
+}
+
+.value input.wide { width: 4ch; }
+.value input::-webkit-outer-spin-button,
+.value input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.value input:focus { outline: none; border-bottom: 2px solid rgb(var(--accent)); }
+
+.timer-foot {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 0.6rem;
+}
+
+.timer-total { flex: 1; color: var(--muted); font-size: 0.9rem; }
+.timer-total b { color: var(--fg); font-variant-numeric: tabular-nums; }
+
+.start { padding: 0.55rem 1.4rem; font-weight: 600; }
+
+/* ---------- run screen ---------- */
+
+.run {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 1.5rem;
+  color: #fff;
+  text-align: center;
+  background: var(--prepare);
+  transition: background-color 0.4s;
+}
+
+.run.work { background: var(--work); }
+.run.break { background: var(--break); }
+.run.cooldown { background: var(--cooldown); }
+.run.done { background: #374151; }
+.run.paused { filter: saturate(0.45) brightness(0.8); }
+
+.run-name { font-size: 1rem; opacity: 0.85; }
+.run-sets { font-size: clamp(1.25rem, 6vw, 2rem); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.run-time {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: clamp(4.5rem, 26vw, 14rem);
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.run-phase {
+  font-size: clamp(1.4rem, 7vw, 2.5rem);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.run-controls { display: flex; gap: 1rem; margin-top: 1.5rem; }
+
+.run-btn {
+  min-width: 8rem;
+  padding: 0.8rem 1.5rem;
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: #fff;
+  border: 2px solid rgb(255 255 255 / 0.8);
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.2);
+}
+
+.run-btn:hover { background: rgb(0 0 0 / 0.35); border-color: #fff; }
+.run-btn.end { background: rgb(185 28 28 / 0.6); }
+.run :focus-visible { outline-color: #fff; }
