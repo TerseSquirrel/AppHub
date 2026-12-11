@@ -19,6 +19,7 @@ bunx serve .
 - `apps/<id>/`: one folder per app
 - `apps/_shared/store.js`: the one storage module every app uses
 - `apps/_shared/registry.js`: the list of apps; the hub builds its cards from it
+- `apps/_shared/base.css`: shared look (colors, toolbar, footer, buttons); apps link it before their own CSS
 
 ## Storage
 
@@ -49,6 +50,7 @@ Rules for apps:
 | App | What it does |
 |---|---|
 | [Sticky Notes](apps/sticky-notes/) | Drag, resize and color notes. |
+| [Time Tracker](apps/time-tracker/) | Named stopwatches, one running at a time. Based on [damonachey/TimeTracker](https://github.com/damonachey/TimeTracker). |
 
 ## License
 

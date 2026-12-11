@@ -8,4 +8,10 @@ export const APPS = [
     path: 'apps/sticky-notes/',
     blurb: 'Drag, resize and color notes. Saved in your browser.',
   },
+  {
+    id: 'time-tracker',
+    name: 'Time Tracker',
+    path: 'apps/time-tracker/',
+    blurb: 'Named stopwatches, one running at a time. Keeps counting when the tab is closed.',
+  },
 ];

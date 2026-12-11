@@ -1,74 +1,13 @@
+/* Sticky Notes: board and notes. Page frame, toolbar and buttons come from ../_shared/base.css. */
+
 :root {
-  color-scheme: light dark;
-  font-family: system-ui, sans-serif;
   --bg: #f4f1ea;
   --dot: #d8d2c4;
-  --bar: #ffffff;
-  --fg: #222;
-  --muted: #666;
-  --border: #ddd;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #1d1f23;
-    --dot: #33363d;
-    --bar: #2a2d33;
-    --fg: #eee;
-    --muted: #aaa;
-    --border: #3a3d44;
-  }
+  :root { --bg: #1d1f23; --dot: #33363d; }
 }
-
-* { box-sizing: border-box; }
-
-html, body { height: 100%; margin: 0; }
-
-body {
-  display: flex;
-  flex-direction: column;
-  background: var(--bg);
-  color: var(--fg);
-}
-
-.toolbar, .footer {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.5rem 0.75rem;
-  padding: 0.5rem 1rem;
-  background: var(--bar);
-  border-bottom: 1px solid var(--border);
-}
-
-.footer {
-  border-bottom: 0;
-  border-top: 1px solid var(--border);
-  font-size: 0.8rem;
-  color: var(--muted);
-}
-
-#status:not(:empty) { color: var(--fg); font-weight: 600; }
-
-.toolbar h1 { font-size: 1.1rem; margin: 0; }
-
-.back { color: var(--muted); text-decoration: none; }
-.back:hover { text-decoration: underline; }
-
-.spacer { flex: 1; }
-
-button {
-  font: inherit;
-  padding: 0.35rem 0.75rem;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: transparent;
-  color: inherit;
-  cursor: pointer;
-}
-
-button:hover { border-color: var(--muted); }
-button.primary { background: #2563eb; border-color: #2563eb; color: #fff; }
 
 .swatches { display: flex; gap: 0.3rem; }
 
