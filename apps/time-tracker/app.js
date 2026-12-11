@@ -207,7 +207,15 @@ document.getElementById('reset').addEventListener('click', () => {
   render();
 });
 
-trackers = await load();
+// First visit (nothing saved yet, not even an empty list): start with three sample trackers
+// so the page shows how it works. Deleting them all leaves it empty for good.
+const firstVisit = (await store.get(APP, KEY).catch(() => null)) === undefined;
+if (firstVisit) {
+  trackers = ['Project work', 'Email', 'Meetings'].map((name) => ({ id: uid(), name, elapsed: 0, startTime: null }));
+  save();
+} else {
+  trackers = await load();
+}
 render();
 setInterval(tick, 1000);
 

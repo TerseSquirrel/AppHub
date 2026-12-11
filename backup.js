@@ -37,7 +37,7 @@ async function refresh() {
   } catch (e) {
     status('Could not read app data: ' + e.message);
   }
-  const ids = [...new Set([...APPS.map((a) => a.id), ...Object.keys(sum)])];
+  const ids = [...new Set([...APPS.map((a) => a.id), ...Object.keys(sum)])].sort((a, b) => nameOf(a).localeCompare(nameOf(b)));
   const tbody = $('usage');
   tbody.replaceChildren();
   for (const id of ids) {
