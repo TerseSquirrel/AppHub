@@ -7,19 +7,6 @@ main {
   padding: 1rem max(1rem, calc((100% - 40rem) / 2));
 }
 
-#add-form input {
-  font: inherit;
-  padding: 0.45rem 0.7rem;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--bar);
-  color: inherit;
-}
-
-#add-form input:focus { outline: none; border-color: rgb(var(--accent)); box-shadow: 0 0 0 3px rgb(var(--accent) / 0.25); }
-#new-text { flex: 1 1 12rem; min-width: 0; }
-#new-due { flex: none; }
-
 #tasks, #done {
   list-style: none;
   margin: 0;
@@ -109,7 +96,3 @@ main {
 }
 
 #done .task { background: transparent; border-color: var(--border); }
-
-@media (max-width: 30rem) {
-  .edit-due { width: 8.5rem; }
-}

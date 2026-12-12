@@ -17,16 +17,14 @@
       <h1>Tasks</h1>
       <a class="back" href="../../">← AppHub</a>
     </div>
-    <form class="actions" id="add-form" autocomplete="off">
-      <input id="new-text" type="text" placeholder="Add a task" aria-label="New task" maxlength="500">
-      <input id="new-due" type="date" aria-label="Due date (optional)" title="Due date (optional)">
-      <button class="primary" type="submit">Add</button>
-    </form>
+    <div class="actions">
+      <button id="add" class="primary" type="button">+ Add task</button>
+    </div>
   </header>
 
   <main>
     <ol id="tasks" aria-label="Tasks"></ol>
-    <p id="empty">Nothing to do. Type a task above and press <strong>Enter</strong>.</p>
+    <p id="empty">Nothing to do. Press <strong>+ Add task</strong>.</p>
     <details id="done-box" hidden>
       <summary>Done (<span id="done-count">0</span>)</summary>
       <ol id="done" aria-label="Done tasks"></ol>

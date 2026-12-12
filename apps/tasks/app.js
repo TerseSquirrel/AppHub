@@ -1,8 +1,9 @@
 // Tasks: a to-do list kept in the shared AppHub store.
 //
 // A task is { id, text, done, due, doneAt }: due is a local date 'YYYY-MM-DD' or null, doneAt the
-// epoch ms it was checked off. Open tasks keep the order you give them; done tasks sit in a
-// collapsed list at the bottom, most recently done first.
+// epoch ms it was checked off. Open tasks show in the order you give them, or by due date (the
+// ☰ menu choice, saved as `sort`); done tasks sit in a collapsed list at the bottom, most recently
+// done first.
 
 import * as store from '../_shared/store.js';
 import { menu } from '../_shared/menu.js';
@@ -11,6 +12,7 @@ import { startReorder, reordering, inOrder } from '../_shared/reorder.js';
 const APP = 'tasks';
 store.markUsed(APP);
 const KEY = 'tasks';
+const SORT_KEY = 'sort'; // 'manual' | 'due'
 
 const $ = (id) => document.getElementById(id);
 const openList = $('tasks');
@@ -20,6 +22,7 @@ const empty = $('empty');
 const statusEl = $('status');
 
 let tasks = [];
+let sort = 'manual';
 let statusTimer;
 
 // ---------- storage ----------
@@ -51,6 +54,16 @@ async function load() {
   }
 }
 
+async function loadSort() {
+  return (await store.get(APP, SORT_KEY).catch(() => null)) === 'due' ? 'due' : 'manual';
+}
+
+function setSort(v) {
+  sort = v;
+  store.set(APP, SORT_KEY, v).catch((e) => status('Could not save: ' + e.message));
+  render();
+}
+
 function save() {
   return store.set(APP, KEY, tasks).catch((e) => status('Could not save: ' + e.message));
 }
@@ -60,6 +73,7 @@ const editing = () => !!document.querySelector('.task.editing');
 store.subscribe(APP, async () => {
   if (reordering() || editing()) return; // don't yank an edit or a drag; the next save wins
   tasks = await load();
+  sort = await loadSort();
   render();
 });
 
@@ -89,7 +103,13 @@ function status(msg) {
   statusTimer = setTimeout(() => (statusEl.textContent = ''), 4000);
 }
 
-const open = () => tasks.filter((t) => !t.done);
+// Open tasks as shown: your order, or by due date (soonest first; undated ones after, in your order).
+const open = () => {
+  const list = tasks.filter((t) => !t.done);
+  if (sort !== 'due') return list;
+  return list.map((t, i) => [t, i]).sort(([a, i], [b, j]) =>
+    a.due && b.due ? a.due.localeCompare(b.due) || i - j : a.due ? -1 : b.due ? 1 : i - j).map(([t]) => t);
+};
 const done = () => tasks.filter((t) => t.done).sort((a, b) => b.doneAt - a.doneAt);
 
 function render() {
@@ -135,11 +155,12 @@ function row(t) {
   return li;
 }
 
-// Swap a row for text and date inputs. Enter or leaving the row saves; Escape cancels.
-function edit(li, t) {
+// Swap a row for text and date inputs. Enter or leaving the row saves; Escape (or no text) cancels.
+// `isNew` adds the task only if it is saved.
+function edit(li, t, isNew = false) {
   if (editing()) return;
   li.classList.add('editing');
-  const text = el('input', { type: 'text', value: t.text, className: 'edit-text', maxLength: 500 });
+  const text = el('input', { type: 'text', value: t.text, className: 'edit-text', maxLength: 500, placeholder: 'Task' });
   text.setAttribute('aria-label', 'Task');
   const due = el('input', { type: 'date', value: t.due || '', className: 'edit-due' });
   due.setAttribute('aria-label', 'Due date');
@@ -155,6 +176,7 @@ function edit(li, t) {
     if (commit && v) {
       t.text = v;
       t.due = isDate(due.value) ? due.value : null;
+      if (isNew) tasks.push(t);
       save();
     }
     render();
@@ -188,17 +210,15 @@ function remove(t) {
 
 // ---------- adding ----------
 
-$('add-form').addEventListener('submit', (e) => {
-  e.preventDefault();
-  const text = $('new-text').value.trim();
-  if (!text) return $('new-text').focus();
-  const due = $('new-due').value;
-  tasks.push(normalize({ id: uid(), text, done: false, due: isDate(due) ? due : null }));
-  save();
-  render();
-  $('new-text').value = '';
-  $('new-due').value = '';
-  $('new-text').focus();
+$('add').addEventListener('click', () => {
+  const editingText = document.querySelector('.task.editing .edit-text');
+  if (editingText) return editingText.focus();
+  const t = normalize({ id: uid(), text: '', done: false, due: null });
+  const li = el('li', { className: 'task' });
+  openList.append(li);
+  empty.hidden = true;
+  li.scrollIntoView({ block: 'nearest' });
+  edit(li, t, true);
 });
 
 // ---------- menu ----------
@@ -209,7 +229,7 @@ function reorder() {
       const ordered = inOrder(open(), ids);
       tasks = [...ordered, ...tasks.filter((t) => t.done)];
       save();
-      render();
+      setSort('manual'); // a hand-made order only shows in manual order
     },
     onCancel: render,
   });
@@ -231,12 +251,15 @@ function removeAll() {
 }
 
 menu([
+  { label: 'Your order', checked: () => sort === 'manual', run: () => setSort('manual') },
+  { label: 'By due date', checked: () => sort === 'due', run: () => setSort('due') },
   { label: 'Reorder', enabled: () => open().length > 1 && !editing(), run: reorder },
   { label: 'Clear done', enabled: () => done().length > 0, run: clearDone },
   { label: 'Remove all', danger: true, enabled: () => tasks.length > 0, run: removeAll },
 ]);
 
 tasks = await load();
+sort = await loadSort();
 render();
 
 // Overdue and "Today" labels move at midnight.
@@ -249,4 +272,4 @@ setInterval(() => {
 }, 60_000);
 
 // Test hook: lets an automated check reach the app's state without touching it otherwise.
-window.__tasks = { get tasks() { return tasks; }, APP, KEY, ready: true };
+window.__tasks = { get tasks() { return tasks; }, get sort() { return sort; }, APP, KEY, ready: true };
