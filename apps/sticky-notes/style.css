@@ -22,6 +22,7 @@
 .swatch[aria-checked="true"] { border-color: var(--fg); }
 
 #board {
+  isolation: isolate; /* keep note z-indexes below the app menu */
   position: relative;
   flex: 1;
   overflow: auto;

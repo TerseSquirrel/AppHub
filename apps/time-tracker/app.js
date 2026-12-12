@@ -4,6 +4,8 @@
 // the epoch ms it last started (null when paused). Running time survives reloads and closed tabs.
 
 import * as store from '../_shared/store.js';
+import { menu } from '../_shared/menu.js';
+import { startReorder, reordering, inOrder } from '../_shared/reorder.js';
 
 const APP = 'time-tracker';
 store.markUsed(APP);
@@ -54,7 +56,7 @@ function save() {
 }
 
 store.subscribe(APP, async () => {
-  if (list.querySelector('input')) return; // don't yank a name being typed; next save wins
+  if (reordering() || list.querySelector('input')) return; // don't yank a name being typed or a drag; next save wins
   trackers = await load();
   render();
 });
@@ -206,6 +208,29 @@ document.getElementById('reset').addEventListener('click', () => {
   save();
   render();
 });
+
+function removeAll() {
+  if (!trackers.length || !confirm(`Remove all ${trackers.length} trackers?`)) return;
+  trackers = [];
+  save();
+  render();
+}
+
+function reorder() {
+  startReorder(list, {
+    onDone(ids) {
+      trackers = inOrder(trackers, ids);
+      save();
+      render();
+    },
+    onCancel: render,
+  });
+}
+
+menu([
+  { label: 'Reorder', enabled: () => trackers.length > 1 && !list.querySelector('input'), run: reorder },
+  { label: 'Remove all', danger: true, enabled: () => trackers.length > 0, run: removeAll },
+]);
 
 // First visit (nothing saved yet, not even an empty list): start with three sample trackers
 // so the page shows how it works. Deleting them all leaves it empty for good.

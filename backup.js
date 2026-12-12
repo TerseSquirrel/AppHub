@@ -4,7 +4,7 @@ import * as store from './apps/_shared/store.js';
 import { APPS } from './apps/_shared/registry.js';
 
 const $ = (id) => document.getElementById(id);
-const nameOf = (id) => (id === 'hub' ? 'AppHub (recently used)' : APPS.find((a) => a.id === id)?.name ?? id);
+const nameOf = (id) => (id === 'hub' ? 'AppHub (app order and recently used)' : APPS.find((a) => a.id === id)?.name ?? id);
 let statusTimer;
 let pending = null; // parsed backup waiting for confirmation
 

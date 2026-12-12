@@ -1,6 +1,7 @@
 // Sticky Notes: client-side only. State is an array of notes kept in the shared AppHub store.
 
 import * as store from '../_shared/store.js';
+import { menu } from '../_shared/menu.js';
 
 const APP = 'sticky-notes';
 store.markUsed(APP);
@@ -241,6 +242,15 @@ board.addEventListener('dblclick', (e) => {
     Math.max(0, e.clientY - r.top + board.scrollTop - 16),
   );
 });
+
+function removeAll() {
+  if (!notes.length || !confirm(`Remove all ${notes.length} notes?`)) return;
+  notes = [];
+  render();
+  flush();
+}
+
+menu([{ label: 'Remove all', danger: true, enabled: () => notes.length > 0, run: removeAll }]);
 
 // Color for new notes.
 const swatches = document.querySelector('.swatches');
