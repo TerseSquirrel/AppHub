@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <style>
+    .c { stroke: #2563eb; } .f { fill: #2563eb; } .face { fill: rgb(37 99 235 / 0.14); }
+    @media (prefers-color-scheme: dark) { .c { stroke: #60a5fa; } .f { fill: #60a5fa; } .face { fill: rgb(96 165 250 / 0.2); } }
+  </style>
+  <rect class="f" x="26" y="2" width="12" height="7" rx="2"/>
+  <path class="c" d="M50 14 L54 10" stroke-width="5" stroke-linecap="round"/>
+  <circle class="c face" cx="32" cy="36" r="24" stroke-width="5"/>
+  <path class="c" d="M32 36 V22" stroke-width="5" stroke-linecap="round"/>
+  <path class="c" d="M32 36 L41 42" stroke-width="5" stroke-linecap="round"/>
+  <circle class="f" cx="32" cy="36" r="3.5"/>
+</svg>
