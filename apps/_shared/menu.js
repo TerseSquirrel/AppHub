@@ -6,6 +6,7 @@
 //
 // `enabled` is checked every time the menu opens, so items grey out when they have nothing to act on.
 // `checked` (optional) makes an item a radio choice, ticked when it returns true.
+// Add `toggle: true` to make it an on/off checkbox instead of a radio choice.
 // A page with no toolbar (the hub itself) passes `host`, the element the menu goes into.
 
 export function menu(items, host) {
@@ -40,7 +41,7 @@ export function menu(items, host) {
           textContent: it.label,
           disabled: it.enabled ? !it.enabled() : false,
         });
-        b.setAttribute('role', it.checked ? 'menuitemradio' : 'menuitem');
+        b.setAttribute('role', it.checked ? (it.toggle ? 'menuitemcheckbox' : 'menuitemradio') : 'menuitem');
         if (it.checked) b.setAttribute('aria-checked', String(Boolean(it.checked())));
         b.addEventListener('click', () => {
           close(false);
