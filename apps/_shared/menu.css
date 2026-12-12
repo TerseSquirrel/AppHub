@@ -13,9 +13,11 @@
 }
 .reorder-bar button.primary { background: var(--primary, #2563eb); border-color: var(--primary, #2563eb); color: #fff; }
 
-/* App menu (_shared/menu.js): ☰ under the way back, opening a short list of app actions. */
-.nav { position: relative; display: flex; flex-direction: column; align-items: flex-end; gap: 0.35rem; }
+/* App menu (_shared/menu.js): ☰ at the end of the action row, opening a short list of app actions. */
+.nav { position: relative; display: flex; }
+.toolbar .actions > .nav, .toolbar .title-row > .nav { margin-left: auto; }
 .menu-btn { padding: 0.15rem 0.55rem; font-size: 1.1rem; line-height: 1.2; }
+.toolbar .menu-btn { font-size: 1rem; line-height: 1.5; padding: 0.35rem 0.7rem; } /* same height as the toolbar buttons */
 .menu-btn[aria-expanded="true"] { border-color: rgb(var(--accent)); }
 .menu[hidden] { display: none; }
 .menu {
