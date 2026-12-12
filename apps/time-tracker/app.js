@@ -137,11 +137,9 @@ function row(t) {
   const btn = Object.assign(document.createElement('button'), { type: 'button', className: 'toggle' });
   btn.setAttribute('aria-pressed', String(t.startTime !== null));
   btn.title = t.startTime !== null ? 'Pause' : 'Start';
-  const state = Object.assign(document.createElement('span'), { className: 'state', textContent: t.startTime !== null ? '❚❚' : '▶' });
-  state.setAttribute('aria-hidden', 'true');
   const time = Object.assign(document.createElement('span'), { className: 'time', textContent: fmt(total_ms(t)) });
   const name = Object.assign(document.createElement('span'), { className: 'name', textContent: t.name });
-  btn.append(state, time, name);
+  btn.append(time, name);
   btn.addEventListener('click', () => toggle(t));
 
   li.append(
