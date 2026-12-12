@@ -87,11 +87,19 @@ $('persist').addEventListener('click', async () => {
 
 // ---------- export ----------
 
+// apphub-backup-YYYY-MM-DD-HHMMSS.json in local time, so two backups a minute apart get different
+// names and an evening backup carries today's date (toISOString() is UTC).
+export function backupName(d = new Date()) {
+  const p = (n) => String(n).padStart(2, '0');
+  const date = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+  return `apphub-backup-${date}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}.json`;
+}
+
 $('export').addEventListener('click', async () => {
   const apps = boxes().filter((b) => b.checked).map((b) => b.value);
   const backup = await store.exportApps(apps);
   const url = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' }));
-  const a = el('a', { href: url, download: `apphub-backup-${new Date().toISOString().slice(0, 10)}.json` });
+  const a = el('a', { href: url, download: backupName() });
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
   status(`Exported ${apps.map(nameOf).join(', ')}.`);
