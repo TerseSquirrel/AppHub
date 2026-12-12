@@ -1,17 +1,17 @@
-// App menu: a ☰ button under the "← AppHub" link that opens a short list of app actions.
+// App menu: a ☰ button at the right end of the toolbar's action row (under the "← AppHub" link)
+// that opens a short list of app actions.
 //
 //   import { menu } from '../_shared/menu.js';
 //   menu([{ label: 'Remove all', danger: true, enabled: () => notes.length > 0, run: removeAll }]);
 //
 // `enabled` is checked every time the menu opens, so items grey out when they have nothing to act on.
 // `checked` (optional) makes an item a radio choice, ticked when it returns true.
-// A page with no "← AppHub" link (the hub itself) passes `host`, the element the menu goes into.
+// A page with no toolbar (the hub itself) passes `host`, the element the menu goes into.
 
 export function menu(items, host) {
-  const back = document.querySelector('.toolbar .back');
   const nav = Object.assign(document.createElement('div'), { className: 'nav' });
-  if (back) back.replaceWith(nav);
-  else host.append(nav);
+  // Sit in the existing action row so the toolbar keeps its height.
+  (host || document.querySelector('.toolbar .actions') || document.querySelector('.toolbar .title-row')).append(nav);
 
   const btn = Object.assign(document.createElement('button'), { type: 'button', className: 'menu-btn', textContent: '☰', title: 'Menu' });
   btn.setAttribute('aria-label', 'Menu');
@@ -20,7 +20,6 @@ export function menu(items, host) {
 
   const list = Object.assign(document.createElement('div'), { className: 'menu', hidden: true });
   list.setAttribute('role', 'menu');
-  if (back) nav.append(back);
   nav.append(btn, list);
 
   const enabledItems = () => [...list.querySelectorAll('.menu-item:not(:disabled)')];
