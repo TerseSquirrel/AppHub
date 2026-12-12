@@ -27,6 +27,12 @@ export const APPS = [
     blurb: 'Compare price per unit and see which item is the best deal.',
   },
   {
+    id: 'tasks',
+    name: 'Tasks',
+    path: 'apps/tasks/',
+    blurb: 'A to-do list with due dates. Check tasks off; done ones tuck away at the bottom.',
+  },
+  {
     id: 'about',
     name: 'About',
     path: 'apps/about/',

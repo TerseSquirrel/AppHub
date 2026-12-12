@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#2a2d33" media="(prefers-color-scheme: dark)">
+  <title>Tasks · AppHub</title>
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="description" content="A to-do list that lives in your browser. No account, no server.">
+  <link rel="stylesheet" href="../_shared/base.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="toolbar">
+    <div class="title-row">
+      <h1>Tasks</h1>
+      <a class="back" href="../../">← AppHub</a>
+    </div>
+    <div class="actions">
+      <button id="add" class="primary" type="button">+ Add task</button>
+    </div>
+  </header>
+
+  <main>
+    <ol id="tasks" aria-label="Tasks"></ol>
+    <p id="empty">Nothing to do. Press <strong>+ Add task</strong>.</p>
+    <details id="done-box" hidden>
+      <summary>Done (<span id="done-count">0</span>)</summary>
+      <ol id="done" aria-label="Done tasks"></ol>
+    </details>
+  </main>
+
+  <footer class="footer">
+    <span id="status" role="status"></span>
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
