@@ -1,8 +1,8 @@
 // Tasks: a to-do list kept in the shared AppHub store.
 //
 // A task is { id, text, done, due, doneAt }: due is a local date 'YYYY-MM-DD' or null, doneAt the
-// epoch ms it was checked off. Open tasks show in the order you give them, or by due date (the
-// ☰ menu choice, saved as `sort`); done tasks sit in a collapsed list at the bottom, most recently
+// epoch ms it was checked off. Open tasks show by due date (the default) or in the order you give
+// them (the ☰ menu choice, saved as `sort`); done tasks sit in a collapsed list at the bottom, most recently
 // done first.
 
 import * as store from '../_shared/store.js';
@@ -12,7 +12,7 @@ import { startReorder, reordering, inOrder } from '../_shared/reorder.js';
 const APP = 'tasks';
 store.markUsed(APP);
 const KEY = 'tasks';
-const SORT_KEY = 'sort'; // 'manual' | 'due'
+const SORT_KEY = 'sort'; // 'due' (default) | 'manual'
 
 const $ = (id) => document.getElementById(id);
 const openList = $('tasks');
@@ -22,7 +22,7 @@ const empty = $('empty');
 const statusEl = $('status');
 
 let tasks = [];
-let sort = 'manual';
+let sort = 'due';
 let statusTimer;
 
 // ---------- storage ----------
@@ -55,7 +55,7 @@ async function load() {
 }
 
 async function loadSort() {
-  return (await store.get(APP, SORT_KEY).catch(() => null)) === 'due' ? 'due' : 'manual';
+  return (await store.get(APP, SORT_KEY).catch(() => null)) === 'manual' ? 'manual' : 'due';
 }
 
 function setSort(v) {
@@ -202,10 +202,10 @@ function setDone(t, isDone) {
 }
 
 function remove(t) {
+  if (!confirm(`Delete the task "${t.text}"?`)) return;
   tasks = tasks.filter((o) => o !== t);
   save();
   render();
-  status(`Deleted "${t.text}".`);
 }
 
 // ---------- adding ----------
@@ -251,8 +251,8 @@ function removeAll() {
 }
 
 menu([
-  { label: 'Your order', checked: () => sort === 'manual', run: () => setSort('manual') },
   { label: 'By due date', checked: () => sort === 'due', run: () => setSort('due') },
+  { label: 'Your order', checked: () => sort === 'manual', run: () => setSort('manual') },
   { label: 'Reorder', enabled: () => open().length > 1 && !editing(), run: reorder },
   { label: 'Clear done', enabled: () => done().length > 0, run: clearDone },
   { label: 'Remove all', danger: true, enabled: () => tasks.length > 0, run: removeAll },
