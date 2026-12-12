@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tasks · AppHub</title>
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="description" content="A to-do list that lives in your browser. No account, no server.">
+  <link rel="stylesheet" href="../_shared/base.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="toolbar">
+    <div class="title-row">
+      <h1>Tasks</h1>
+      <a class="back" href="../../">← AppHub</a>
+    </div>
+    <form class="actions" id="add-form" autocomplete="off">
+      <input id="new-text" type="text" placeholder="Add a task" aria-label="New task" maxlength="500">
+      <input id="new-due" type="date" aria-label="Due date (optional)" title="Due date (optional)">
+      <button class="primary" type="submit">Add</button>
+    </form>
+  </header>
+
+  <main>
+    <ol id="tasks" aria-label="Tasks"></ol>
+    <p id="empty">Nothing to do. Type a task above and press <strong>Enter</strong>.</p>
+    <details id="done-box" hidden>
+      <summary>Done (<span id="done-count">0</span>)</summary>
+      <ol id="done" aria-label="Done tasks"></ol>
+    </details>
+  </main>
+
+  <footer class="footer">
+    <span id="status" role="status"></span>
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

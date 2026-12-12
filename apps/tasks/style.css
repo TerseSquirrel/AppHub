@@ -1,0 +1,115 @@
+/* Tasks: list of tasks. Page frame, toolbar and buttons come from ../_shared/base.css. */
+
+main {
+  flex: 1;
+  overflow: auto;
+  /* full-width scroller (scrollbar at the window edge), content held to a 40rem column */
+  padding: 1rem max(1rem, calc((100% - 40rem) / 2));
+}
+
+#add-form input {
+  font: inherit;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bar);
+  color: inherit;
+}
+
+#add-form input:focus { outline: none; border-color: rgb(var(--accent)); box-shadow: 0 0 0 3px rgb(var(--accent) / 0.25); }
+#new-text { flex: 1 1 12rem; min-width: 0; }
+#new-due { flex: none; }
+
+#tasks, #done {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+}
+
+.task {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.25rem 0.25rem 0.25rem 0.75rem;
+  border: 1px solid rgb(var(--accent) / 0.3);
+  border-radius: 8px;
+  background: rgb(var(--accent) / 0.06);
+}
+
+.check {
+  flex: none;
+  width: 1.2rem;
+  height: 1.2rem;
+  margin: 0;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+  padding: 0.4rem 0;
+  overflow-wrap: anywhere;
+  cursor: text;
+}
+
+.done .text { color: var(--muted); text-decoration: line-through; cursor: default; }
+
+.due {
+  flex: none;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  color: var(--muted);
+  background: rgb(var(--accent) / 0.1);
+  white-space: nowrap;
+}
+
+.due.today { color: rgb(var(--accent)); font-weight: 600; }
+.due.overdue { color: var(--danger); background: color-mix(in srgb, var(--danger) 12%, transparent); font-weight: 600; }
+
+.task.editing { padding-left: 0.25rem; }
+
+.task.editing input {
+  font: inherit;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid rgb(var(--accent));
+  border-radius: 6px;
+  background: var(--bar);
+  color: inherit;
+}
+
+.edit-text { flex: 1; min-width: 0; }
+.edit-due { flex: none; }
+
+.icon {
+  flex: none;
+  border: 0;
+  padding: 0.3rem 0.55rem;
+  font-size: 1.05rem;
+  color: var(--muted);
+}
+
+.icon:hover { color: rgb(var(--accent)); background: rgb(var(--accent) / 0.1); }
+.icon.del:hover { color: var(--danger); }
+
+#empty { margin: 3rem 0; text-align: center; color: var(--muted); }
+
+#done-box { margin-top: 1.25rem; }
+
+#done-box summary {
+  margin-bottom: 0.5rem;
+  color: var(--muted);
+  cursor: pointer;
+  user-select: none;
+}
+
+#done .task { background: transparent; border-color: var(--border); }
+
+@media (max-width: 30rem) {
+  .edit-due { width: 8.5rem; }
+}

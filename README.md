@@ -57,6 +57,7 @@ Rules for apps:
 | [About](apps/about/) | Version, copyright and links. The version lives in `apps/_shared/version.js`. |
 | [Interval Timer](apps/interval-timer/) | Work and break intervals with sets, prepare and cooldown, beeps and a fullscreen run screen. Based on [damonachey/IntervalTimer](https://github.com/damonachey/IntervalTimer). |
 | [Sticky Notes](apps/sticky-notes/) | Drag, resize and color notes; tile or cascade them from the menu. |
+| [Tasks](apps/tasks/) | To-do list with optional due dates; done tasks collapse to the bottom, Clear done and Reorder in the menu. |
 | [Time Tracker](apps/time-tracker/) | Named stopwatches, one running at a time. Based on [damonachey/TimeTracker](https://github.com/damonachey/TimeTracker). |
 | [Unit Price](apps/unit-price/) | Compare price per unit across items; the cheapest is labelled Best. |
 
