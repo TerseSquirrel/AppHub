@@ -1,7 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#2563eb"/>
-  <rect x="12" y="12" width="17" height="17" rx="4" fill="#fff"/>
-  <rect x="35" y="12" width="17" height="17" rx="4" fill="#fbbf24"/>
-  <rect x="12" y="35" width="17" height="17" rx="4" fill="#fff"/>
-  <rect x="35" y="35" width="17" height="17" rx="4" fill="#fff"/>
+  <style>
+    .bg { fill: #ffffff; stroke: #c9ced6; }
+    .card { fill: rgb(37 99 235 / 0.14); stroke: rgb(37 99 235 / 0.75); }
+    .on { fill: #2563eb; stroke: #2563eb; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #2a2d33; stroke: #3a3d44; }
+      .card { fill: rgb(96 165 250 / 0.18); stroke: rgb(96 165 250 / 0.8); }
+      .on { fill: #60a5fa; stroke: #60a5fa; }
+    }
+  </style>
+  <rect class="bg" x="1.5" y="1.5" width="61" height="61" rx="13" stroke-width="3"/>
+  <g stroke-width="3">
+    <rect class="on" x="9.5" y="9.5" width="21" height="21" rx="5"/>
+    <rect class="card" x="33.5" y="9.5" width="21" height="21" rx="5"/>
+    <rect class="card" x="9.5" y="33.5" width="21" height="21" rx="5"/>
+    <rect class="card" x="33.5" y="33.5" width="21" height="21" rx="5"/>
+  </g>
 </svg>
