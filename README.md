@@ -22,6 +22,8 @@ bunx serve .
 - `apps/_shared/base.css`: shared look (colors, toolbar, footer, buttons); apps link it before their own CSS
 - `apps/_shared/menu.js`, `menu.css`: the ☰ menu at the right end of each app’s toolbar button row (and on the hub, the sort order)
 - `apps/_shared/reorder.js`: drag-to-reorder mode for a list of cards, started from the menu
+- `manifest.webmanifest`, `apps/_shared/icon*`: the hub’s page icon and home-screen icons
+- `apps/<id>/manifest.webmanifest`: each app’s own manifest, so a pinned app opens itself; an app with its own icon keeps it in `apps/<id>/icons/`
 
 ## Storage
 
@@ -54,7 +56,7 @@ Rules for apps:
 |---|---|
 | [About](apps/about/) | Version, copyright and links. The version lives in `apps/_shared/version.js`. |
 | [Interval Timer](apps/interval-timer/) | Work and break intervals with sets, prepare and cooldown, beeps and a fullscreen run screen. Based on [damonachey/IntervalTimer](https://github.com/damonachey/IntervalTimer). |
-| [Sticky Notes](apps/sticky-notes/) | Drag, resize and color notes. |
+| [Sticky Notes](apps/sticky-notes/) | Drag, resize and color notes; tile or cascade them from the menu. |
 | [Time Tracker](apps/time-tracker/) | Named stopwatches, one running at a time. Based on [damonachey/TimeTracker](https://github.com/damonachey/TimeTracker). |
 | [Unit Price](apps/unit-price/) | Compare price per unit across items; the cheapest is labelled Best. |
 

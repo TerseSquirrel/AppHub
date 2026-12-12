@@ -208,6 +208,80 @@ function makeDraggable(handle, el, n) {
   });
 }
 
+// ---------- arranging ----------
+
+const GAP = 16;  // space between tiled notes and around the board edge
+const STEP = 32; // how far each cascaded note sits down and right of the one before
+
+// The right edge to wrap at. Leaves room for a vertical scrollbar, since a tall arrangement adds one
+// (overlay scrollbars on phones measure 0).
+function rightEdge() {
+  const probe = document.createElement('div');
+  probe.style.cssText = 'position:absolute;visibility:hidden;width:100px;height:100px;overflow:scroll';
+  document.body.append(probe);
+  const bar = probe.offsetWidth - probe.clientWidth;
+  probe.remove();
+  const shown = board.offsetWidth - board.clientWidth;
+  return board.clientWidth - (shown ? 0 : bar) - GAP;
+}
+
+// Notes keep their sizes; only their positions (and, for cascade, stacking) change.
+function arrange(positions) {
+  board.classList.add('arranging');
+  for (const [n, x, y] of positions) {
+    n.x = x;
+    n.y = y;
+    n.updated = Date.now();
+  }
+  for (const el of board.querySelectorAll('.note')) {
+    const n = notes.find((o) => o.id === el.dataset.id);
+    if (n) place(el, n);
+  }
+  board.scrollTo(0, 0);
+  setTimeout(() => board.classList.remove('arranging'), 300);
+  save();
+}
+
+// Left to right in creation order, wrapping to a new row when the next note would pass the right edge.
+function tile() {
+  const right = rightEdge();
+  const out = [];
+  let x = GAP, y = GAP, rowH = 0;
+  for (const n of notes) {
+    if (x > GAP && x + n.w > right) {
+      x = GAP;
+      y += rowH + GAP;
+      rowH = 0;
+    }
+    out.push([n, x, y]);
+    x += n.w + GAP;
+    rowH = Math.max(rowH, n.h);
+  }
+  arrange(out);
+}
+
+// Diagonal stack in the current front-to-back order. When the next note would pass the right edge,
+// a new cascade starts at the left, below everything in the one before.
+function cascade() {
+  const right = rightEdge();
+  const order = [...notes].sort((a, b) => a.z - b.z);
+  const out = [];
+  let top = GAP, x = GAP, y = GAP, bottom = GAP;
+  order.forEach((n, i) => {
+    if (x > GAP && x + n.w > right) {
+      top = bottom + GAP;
+      x = GAP;
+      y = top;
+    }
+    n.z = i + 1;
+    out.push([n, x, y]);
+    bottom = Math.max(bottom, y + n.h);
+    x += STEP;
+    y += STEP;
+  });
+  arrange(out);
+}
+
 // ---------- actions ----------
 
 function addNote(x, y) {
@@ -250,7 +324,11 @@ function removeAll() {
   flush();
 }
 
-menu([{ label: 'Remove all', danger: true, enabled: () => notes.length > 0, run: removeAll }]);
+menu([
+  { label: 'Tile notes', enabled: () => notes.length > 0, run: tile },
+  { label: 'Cascade notes', enabled: () => notes.length > 0, run: cascade },
+  { label: 'Remove all', danger: true, enabled: () => notes.length > 0, run: removeAll },
+]);
 
 // Color for new notes.
 const swatches = document.querySelector('.swatches');
@@ -274,4 +352,4 @@ notes = await load();
 render();
 
 // Test hook: lets an automated check reach the app's state without touching it otherwise.
-window.__stickyNotes = { get notes() { return notes; }, addNote, flush, APP, KEY, ready: true };
+window.__stickyNotes = { get notes() { return notes; }, addNote, flush, tile, cascade, APP, KEY, ready: true };
