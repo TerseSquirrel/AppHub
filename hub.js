@@ -1,14 +1,18 @@
-// AppHub page: one card per app, built from the registry, sorted by most recently used
-// (never-used apps follow alphabetically),
-// with a fuzzy search box on top.
+// AppHub page: one card per app, built from the registry, with a fuzzy search box on top.
+// The menu picks the order: most recently used (never-used apps follow alphabetically),
+// alphabetical, or a manual order set by dragging. The choice is kept in hub/sort and hub/order.
 
 import { APPS } from './apps/_shared/registry.js';
 import * as store from './apps/_shared/store.js';
+import { menu } from './apps/_shared/menu.js';
+import { startReorder, reordering } from './apps/_shared/reorder.js';
 
 const list = document.getElementById('apps');
 const q = document.getElementById('q');
 const none = document.getElementById('none');
 let recent = {};
+let sort = 'recent'; // 'recent' | 'alpha' | 'manual'
+let order = []; // app ids, for the manual sort
 
 // ---------- fuzzy matching ----------
 
@@ -74,10 +78,15 @@ function nameWithMarks(name, hits) {
 
 function render() {
   const query = q.value.trim();
-  const byRecent = (a, b) => (recent[b.id] || 0) - (recent[a.id] || 0) || a.name.localeCompare(b.name);
+  const byName = (a, b) => a.name.localeCompare(b.name);
+  const byRecent = (a, b) => (recent[b.id] || 0) - (recent[a.id] || 0) || byName(a, b);
+  // Apps added after the manual order was saved go at the end, alphabetically.
+  const pos = (a) => { const i = order.indexOf(a.id); return i < 0 ? Infinity : i; };
+  const byManual = (a, b) => pos(a) - pos(b) || byName(a, b);
+  const byOrder = { recent: byRecent, alpha: byName, manual: byManual }[sort] || byRecent;
   let shown = APPS.map((app) => ({ app, r: query ? rank(app, query) : { score: 0, nameHits: new Set() } }))
     .filter((x) => x.r)
-    .sort((x, y) => y.r.score - x.r.score || byRecent(x.app, y.app));
+    .sort((x, y) => y.r.score - x.r.score || byOrder(x.app, y.app));
 
   list.replaceChildren(
     ...shown.map(({ app, r }) => {
@@ -85,6 +94,7 @@ function render() {
       link.dataset.id = app.id;
       link.append(nameWithMarks(app.name, r.nameHits), Object.assign(document.createElement('span'), { textContent: app.blurb }));
       const li = document.createElement('li');
+      li.dataset.id = app.id;
       li.append(link);
       return li;
     }),
@@ -93,13 +103,50 @@ function render() {
 }
 
 async function loadRecent() {
+  if (reordering()) return; // a drag is in progress; Done or Cancel redraws
   try {
     recent = await store.recent();
+    const s = await store.get('hub', 'sort');
+    sort = ['recent', 'alpha', 'manual'].includes(s) ? s : 'recent';
+    const o = await store.get('hub', 'order');
+    order = Array.isArray(o) ? o.filter((x) => typeof x === 'string') : [];
   } catch {
     recent = {}; // storage unavailable: fall back to registry order
   }
   render();
 }
+
+function setSort(s) {
+  sort = s;
+  render();
+  store.set('hub', 'sort', s).catch(() => {});
+}
+
+function reorder() {
+  if (q.value) {
+    q.value = ''; // reorder the whole list, not a search result
+    render();
+  }
+  startReorder(list, {
+    onDone(ids) {
+      order = ids;
+      sort = 'manual';
+      render();
+      store.set('hub', 'order', ids).then(() => store.set('hub', 'sort', 'manual')).catch(() => {});
+    },
+    onCancel: render,
+  });
+}
+
+menu(
+  [
+    { label: 'Last used', checked: () => sort === 'recent', run: () => setSort('recent') },
+    { label: 'Alphabetical', checked: () => sort === 'alpha', run: () => setSort('alpha') },
+    { label: 'Manual order', checked: () => sort === 'manual', enabled: () => order.length > 0, run: () => setSort('manual') },
+    { label: 'Reorder…', run: reorder },
+  ],
+  document.querySelector('.title-row'),
+);
 
 q.addEventListener('input', render);
 q.addEventListener('keydown', (e) => {

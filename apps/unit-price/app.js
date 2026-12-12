@@ -2,6 +2,8 @@
 // Items live in the shared AppHub store so a half-done comparison survives a reload.
 
 import * as store from '../_shared/store.js';
+import { menu } from '../_shared/menu.js';
+import { startReorder, reordering, inOrder } from '../_shared/reorder.js';
 
 const APP = 'unit-price';
 const KEY = 'items';
@@ -86,7 +88,7 @@ function save() {
 addEventListener('pagehide', () => saveTimer && saveNow());
 
 store.subscribe(APP, async () => {
-  if (list.contains(document.activeElement)) return; // don't yank what's being typed
+  if (reordering() || list.contains(document.activeElement)) return; // don't yank what's being typed or dragged
   items = await load();
   render();
 });
@@ -195,13 +197,31 @@ $('add').addEventListener('click', () => {
   list.lastElementChild.querySelector('input[name="units"]').focus();
 });
 
-$('clear').addEventListener('click', () => {
-  if (items.some((x) => x.name || x.units || x.price) && !confirm('Clear all items?')) return;
+const hasInput = () => items.some((x) => x.name || x.units || x.price);
+
+function clearAll() {
+  if (hasInput() && !confirm('Clear all items?')) return;
   items = [blank(), blank()];
   saveNow();
   render();
   list.querySelector('input[name="units"]').focus();
-});
+}
+
+function reorder() {
+  startReorder(list, {
+    onDone(ids) {
+      items = inOrder(items, ids);
+      saveNow();
+      render();
+    },
+    onCancel: render,
+  });
+}
+
+menu([
+  { label: 'Reorder', enabled: () => items.length > 1, run: reorder },
+  { label: 'Clear all', danger: true, enabled: hasInput, run: clearAll },
+]);
 
 items = await load();
 render();

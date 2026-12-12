@@ -20,6 +20,8 @@ bunx serve .
 - `apps/_shared/store.js`: the one storage module every app uses
 - `apps/_shared/registry.js`: the list of apps; the hub builds its cards from it
 - `apps/_shared/base.css`: shared look (colors, toolbar, footer, buttons); apps link it before their own CSS
+- `apps/_shared/menu.js`, `menu.css`: the ☰ menu under the “← AppHub” link (and on the hub, the sort order)
+- `apps/_shared/reorder.js`: drag-to-reorder mode for a list of cards, started from the menu
 
 ## Storage
 

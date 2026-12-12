@@ -5,6 +5,8 @@
 // catches up correctly after a throttled background tab.
 
 import * as store from '../_shared/store.js';
+import { menu } from '../_shared/menu.js';
+import { startReorder, reordering, inOrder } from '../_shared/reorder.js';
 
 const APP = 'interval-timer';
 store.markUsed(APP);
@@ -88,7 +90,7 @@ function save() {
 addEventListener('pagehide', () => saveTimer && saveNow());
 
 store.subscribe(APP, async () => {
-  if (run.active || list.contains(document.activeElement)) return; // don't yank what's being edited
+  if (run.active || reordering() || list.contains(document.activeElement)) return; // don't yank what's being edited or dragged
   await load();
   render();
 });
@@ -271,6 +273,19 @@ $('add').addEventListener('click', () => {
   render();
   list.querySelector('.timer .edit')?.click();
 });
+
+function reorder() {
+  startReorder(list, {
+    onDone(ids) {
+      timers = inOrder(timers, ids);
+      saveNow();
+      render();
+    },
+    onCancel: render,
+  });
+}
+
+menu([{ label: 'Reorder', enabled: () => timers.length > 1, run: reorder }]);
 
 // ---------- run screen ----------
 

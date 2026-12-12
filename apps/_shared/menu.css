@@ -1,0 +1,63 @@
+/* App menu and reorder mode, shared by the apps (through base.css) and the hub page.
+   Fallbacks cover the hub, which does not load base.css. */
+
+/* Button basics here too, so the hub (no base.css) gets the same look. */
+.menu-btn, .menu-item, .reorder-bar button {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--border, #8886);
+  border-radius: 6px;
+  padding: 0.35rem 0.75rem;
+  cursor: pointer;
+}
+.reorder-bar button.primary { background: var(--primary, #2563eb); border-color: var(--primary, #2563eb); color: #fff; }
+
+/* App menu (_shared/menu.js): ☰ under the way back, opening a short list of app actions. */
+.nav { position: relative; display: flex; flex-direction: column; align-items: flex-end; gap: 0.35rem; }
+.menu-btn { padding: 0.15rem 0.55rem; font-size: 1.1rem; line-height: 1.2; }
+.menu-btn[aria-expanded="true"] { border-color: rgb(var(--accent)); }
+.menu[hidden] { display: none; }
+.menu {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  min-width: 11rem;
+  margin-top: 0.25rem;
+  padding: 0.25rem;
+  background: var(--bar, Canvas);
+  border: 1px solid var(--border, #8886);
+  border-radius: 8px;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.18);
+}
+.menu-item { border: 0; border-radius: 4px; padding: 0.5rem 0.75rem; text-align: left; white-space: nowrap; }
+.menu-item:hover:not(:disabled), .menu-item:focus-visible { background: rgb(var(--accent) / 0.15); outline: none; }
+.menu-item[role="menuitemradio"]::before { content: "✓"; display: inline-block; width: 1.25em; visibility: hidden; }
+.menu-item[aria-checked="true"]::before { visibility: visible; }
+.menu-item.danger { color: var(--danger, #dc2626); }
+.menu-item:disabled { opacity: 0.45; cursor: default; }
+
+/* Reorder mode (_shared/reorder.js): cards drag, their own controls and the toolbar are off. */
+.reorder-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px dashed rgb(var(--accent));
+  border-radius: 8px;
+  /* opaque tint, and pinned to the top while the list scrolls under it */
+  background: linear-gradient(rgb(var(--accent) / 0.12), rgb(var(--accent) / 0.12)), var(--bar, Canvas);
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+.reorder-bar span { flex: 1; }
+body.reordering .toolbar .actions, body.reordering .menu-btn { opacity: 0.4; pointer-events: none; }
+.reorder-list > * { position: relative; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; outline: 1px dashed rgb(var(--accent) / 0.7); outline-offset: 2px; }
+.reorder-list > * * { pointer-events: none; }
+.reorder-list > *:focus-visible { outline: 2px solid rgb(var(--accent)); }
+.reorder-list > .dragging { z-index: 1; cursor: grabbing; box-shadow: 0 8px 24px rgb(0 0 0 / 0.25); }
