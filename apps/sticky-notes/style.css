@@ -88,6 +88,6 @@
 
 .note textarea::placeholder { color: rgb(0 0 0 / 0.4); }
 
-/* Tile / cascade glide the notes into place. */
-#board.arranging .note { transition: left 0.25s ease, top 0.25s ease; }
+/* Tile / fit / cascade glide the notes into place. */
+#board.arranging .note { transition: left 0.25s ease, top 0.25s ease, width 0.25s ease, height 0.25s ease; }
 @media (prefers-reduced-motion: reduce) { #board.arranging .note { transition: none; } }

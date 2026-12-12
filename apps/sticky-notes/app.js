@@ -9,6 +9,7 @@ const KEY = 'notes';
 const COLORS = ['#fff59d', '#ffccbc', '#c5e1a5', '#b3e5fc', '#e1bee7'];
 const COLOR_NAMES = ['Yellow', 'Orange', 'Green', 'Blue', 'Purple'];
 const SIZE = { w: 200, h: 200 };
+const MIN = { w: 120, h: 100 }; // matches .note min-width / min-height in style.css
 
 const board = document.getElementById('board');
 const empty = document.getElementById('empty');
@@ -36,8 +37,8 @@ function normalize(n, i) {
     color: COLORS.includes(n.color) ? n.color : COLORS[0],
     x: num(n.x, 24 + i * 24),
     y: num(n.y, 24 + i * 24),
-    w: num(n.w, SIZE.w, 120),
-    h: num(n.h, SIZE.h, 100),
+    w: num(n.w, SIZE.w, MIN.w),
+    h: num(n.h, SIZE.h, MIN.h),
     z: num(n.z, i + 1),
     updated: num(n.updated, Date.now()),
   };
@@ -160,7 +161,8 @@ function noteEl(n) {
   new ResizeObserver(() => {
     const w = el.offsetWidth;
     const h = el.offsetHeight;
-    if (!el.isConnected || (w === n.w && h === n.h)) return;
+    // Skip the in-between sizes while tile/fit/cascade glide a note to its new size.
+    if (!el.isConnected || board.classList.contains('arranging') || (w === n.w && h === n.h)) return;
     n.w = w;
     n.h = h;
     save();
@@ -215,17 +217,17 @@ const STEP = 32; // how far each cascaded note sits down and right of the one be
 
 // The right edge to wrap at. Leaves room for a vertical scrollbar, since a tall arrangement adds one
 // (overlay scrollbars on phones measure 0).
-function rightEdge() {
+function rightEdge(reserveBar = true) {
   const probe = document.createElement('div');
   probe.style.cssText = 'position:absolute;visibility:hidden;width:100px;height:100px;overflow:scroll';
   document.body.append(probe);
   const bar = probe.offsetWidth - probe.clientWidth;
   probe.remove();
   const shown = board.offsetWidth - board.clientWidth;
-  return board.clientWidth - (shown ? 0 : bar) - GAP;
+  return board.clientWidth - (shown || !reserveBar ? 0 : bar) - GAP;
 }
 
-// Notes keep their sizes; only their positions (and, for cascade, stacking) change.
+// Moves notes to their new places (and sizes, for fit) with a short glide.
 function arrange(positions) {
   board.classList.add('arranging');
   for (const [n, x, y] of positions) {
@@ -258,6 +260,32 @@ function tile() {
     rowH = Math.max(rowH, n.h);
   }
   arrange(out);
+}
+
+// A neat grid: every note gets the same size, scaled from the typical (median) note so a whole
+// number of columns fills the board width. A phone that fits 1.8 notes across gets two slightly
+// smaller ones per row; a wide screen gets slightly larger ones. Never below the note minimum.
+function fit() {
+  const median = (vals) => vals.sort((a, b) => a - b)[Math.floor(vals.length / 2)];
+  const target = median(notes.map((n) => n.w));
+  const targetH = median(notes.map((n) => n.h));
+  const grid = (width) => {
+    let cols = Math.max(1, Math.round((width + GAP) / (target + GAP)));
+    const cell = (c) => Math.floor((width - (c - 1) * GAP) / c);
+    while (cols > 1 && cell(cols) < MIN.w) cols--;
+    const w = Math.max(MIN.w, cell(cols));
+    const h = Math.max(MIN.h, Math.round((targetH * w) / target));
+    const tall = GAP + Math.ceil(notes.length / cols) * (h + GAP) > board.clientHeight;
+    return { cols, w, h, tall };
+  };
+  // Use the full width unless the grid will be tall enough to bring up a scrollbar.
+  let g = grid(rightEdge(false) - GAP);
+  if (g.tall) g = grid(rightEdge() - GAP);
+  arrange(notes.map((n, i) => {
+    n.w = g.w;
+    n.h = g.h;
+    return [n, GAP + (i % g.cols) * (g.w + GAP), GAP + Math.floor(i / g.cols) * (g.h + GAP)];
+  }));
 }
 
 // Diagonal stack in the current front-to-back order. When the next note would pass the right edge,
@@ -326,6 +354,7 @@ function removeAll() {
 
 menu([
   { label: 'Tile notes', enabled: () => notes.length > 0, run: tile },
+  { label: 'Fit notes', enabled: () => notes.length > 0, run: fit },
   { label: 'Cascade notes', enabled: () => notes.length > 0, run: cascade },
   { label: 'Remove all', danger: true, enabled: () => notes.length > 0, run: removeAll },
 ]);
@@ -352,4 +381,4 @@ notes = await load();
 render();
 
 // Test hook: lets an automated check reach the app's state without touching it otherwise.
-window.__stickyNotes = { get notes() { return notes; }, addNote, flush, tile, cascade, APP, KEY, ready: true };
+window.__stickyNotes = { get notes() { return notes; }, addNote, flush, tile, fit, cascade, APP, KEY, ready: true };
