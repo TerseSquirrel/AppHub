@@ -1,6 +1,7 @@
 // AppHub page: one card per app, built from the registry, with a fuzzy search box on top.
 // The menu picks the order: most recently used (never-used apps follow alphabetically),
 // alphabetical, or a manual order set by dragging. The choice is kept in hub/sort and hub/order.
+// "Show descriptions" (on by default, kept in hub/blurbs) can hide the blurbs for a compact list.
 
 import { APPS } from './apps/_shared/registry.js';
 import * as store from './apps/_shared/store.js';
@@ -13,6 +14,7 @@ const none = document.getElementById('none');
 let recent = {};
 let sort = 'recent'; // 'recent' | 'alpha' | 'manual'
 let order = []; // app ids, for the manual sort
+let blurbs = true; // show each app's description under its name (hub/blurbs)
 
 // ---------- fuzzy matching ----------
 
@@ -100,6 +102,7 @@ function render() {
     }),
   );
   none.hidden = shown.length > 0;
+  list.classList.toggle('compact', !blurbs);
 }
 
 async function loadRecent() {
@@ -110,6 +113,7 @@ async function loadRecent() {
     sort = ['recent', 'alpha', 'manual'].includes(s) ? s : 'recent';
     const o = await store.get('hub', 'order');
     order = Array.isArray(o) ? o.filter((x) => typeof x === 'string') : [];
+    blurbs = (await store.get('hub', 'blurbs')) !== false;
   } catch {
     recent = {}; // storage unavailable: fall back to registry order
   }
@@ -120,6 +124,12 @@ function setSort(s) {
   sort = s;
   render();
   store.set('hub', 'sort', s).catch(() => {});
+}
+
+function toggleBlurbs() {
+  blurbs = !blurbs;
+  render();
+  store.set('hub', 'blurbs', blurbs).catch(() => {});
 }
 
 function reorder() {
@@ -144,6 +154,7 @@ menu(
     { label: 'Alphabetical', checked: () => sort === 'alpha', run: () => setSort('alpha') },
     { label: 'Manual order', checked: () => sort === 'manual', enabled: () => order.length > 0, run: () => setSort('manual') },
     { label: 'Reorder…', run: reorder },
+    { label: 'Show descriptions', toggle: true, checked: () => blurbs, run: toggleBlurbs },
   ],
   document.querySelector('.title-row'),
 );

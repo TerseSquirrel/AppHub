@@ -37,7 +37,7 @@
 }
 .menu-item { border: 0; border-radius: 4px; padding: 0.5rem 0.75rem; text-align: left; white-space: nowrap; }
 .menu-item:hover:not(:disabled), .menu-item:focus-visible { background: rgb(var(--accent) / 0.15); outline: none; }
-.menu-item[role="menuitemradio"]::before { content: "✓"; display: inline-block; width: 1.25em; visibility: hidden; }
+.menu-item[role="menuitemradio"]::before, .menu-item[role="menuitemcheckbox"]::before { content: "✓"; display: inline-block; width: 1.25em; visibility: hidden; }
 .menu-item[aria-checked="true"]::before { visibility: visible; }
 .menu-item.danger { color: var(--danger, #dc2626); }
 .menu-item:disabled { opacity: 0.45; cursor: default; }
