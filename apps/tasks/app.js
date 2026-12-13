@@ -1,7 +1,7 @@
 // Tasks: a to-do list kept in the shared AppHub store.
 //
 // A task is { id, text, done, due, doneAt }: due is a local date 'YYYY-MM-DD' or null, doneAt the
-// epoch ms it was checked off. Open tasks show by due date (the default) or in the order you give
+// epoch ms it was checked off. Open tasks show by due date (the default) or in a custom order you give
 // them (the ☰ menu choice, saved as `sort`); done tasks sit in a collapsed list at the bottom, most recently
 // done first.
 
@@ -103,7 +103,7 @@ function status(msg) {
   statusTimer = setTimeout(() => (statusEl.textContent = ''), 4000);
 }
 
-// Open tasks as shown: your order, or by due date (soonest first; undated ones after, in your order).
+// Open tasks as shown: custom order, or by due date (soonest first; undated ones after, in custom order).
 const open = () => {
   const list = tasks.filter((t) => !t.done);
   if (sort !== 'due') return list;
@@ -228,7 +228,7 @@ function reorder() {
       const ordered = inOrder(open(), ids);
       tasks = [...ordered, ...tasks.filter((t) => t.done)];
       save();
-      setSort('manual'); // a hand-made order only shows in manual order
+      setSort('manual'); // a hand-made order only shows in custom order
     },
     onCancel: render,
   });
@@ -251,7 +251,7 @@ function removeAll() {
 
 menu([
   { label: 'By due date', checked: () => sort === 'due', run: () => setSort('due') },
-  { label: 'Your order', checked: () => sort === 'manual', run: () => setSort('manual') },
+  { label: 'Custom order', checked: () => sort === 'manual', run: () => setSort('manual') },
   { label: 'Reorder', enabled: () => open().length > 1 && !editing(), run: reorder },
   { label: 'Clear done', enabled: () => done().length > 0, run: clearDone },
   { label: 'Remove all', danger: true, enabled: () => tasks.length > 0, run: removeAll },
