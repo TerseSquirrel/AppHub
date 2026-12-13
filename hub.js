@@ -1,6 +1,6 @@
 // AppHub page: one card per app, built from the registry, with a fuzzy search box on top.
 // The menu picks the order: most recently used (never-used apps follow alphabetically),
-// alphabetical, or a manual order set by dragging. The choice is kept in hub/sort and hub/order.
+// alphabetical, or a custom order set by dragging. The choice is kept in hub/sort and hub/order.
 // "Show descriptions" (on by default, kept in hub/blurbs) can hide the blurbs for a compact list.
 
 import { APPS } from './apps/_shared/registry.js';
@@ -13,7 +13,7 @@ const q = document.getElementById('q');
 const none = document.getElementById('none');
 let recent = {};
 let sort = 'recent'; // 'recent' | 'alpha' | 'manual'
-let order = []; // app ids, for the manual sort
+let order = []; // app ids, for the custom sort
 let blurbs = true; // show each app's description under its name (hub/blurbs)
 
 // ---------- fuzzy matching ----------
@@ -82,7 +82,7 @@ function render() {
   const query = q.value.trim();
   const byName = (a, b) => a.name.localeCompare(b.name);
   const byRecent = (a, b) => (recent[b.id] || 0) - (recent[a.id] || 0) || byName(a, b);
-  // Apps added after the manual order was saved go at the end, alphabetically.
+  // Apps added after the custom order was saved go at the end, alphabetically.
   const pos = (a) => { const i = order.indexOf(a.id); return i < 0 ? Infinity : i; };
   const byManual = (a, b) => pos(a) - pos(b) || byName(a, b);
   const byOrder = { recent: byRecent, alpha: byName, manual: byManual }[sort] || byRecent;
@@ -152,7 +152,7 @@ menu(
   [
     { label: 'Last used', checked: () => sort === 'recent', run: () => setSort('recent') },
     { label: 'Alphabetical', checked: () => sort === 'alpha', run: () => setSort('alpha') },
-    { label: 'Manual order', checked: () => sort === 'manual', enabled: () => order.length > 0, run: () => setSort('manual') },
+    { label: 'Custom order', checked: () => sort === 'manual', enabled: () => order.length > 0, run: () => setSort('manual') },
     { label: 'Reorder…', run: reorder },
     { label: 'Show descriptions', toggle: true, checked: () => blurbs, run: toggleBlurbs },
   ],
