@@ -143,7 +143,6 @@ function row(t) {
   check.addEventListener('change', () => setDone(t, check.checked));
 
   const text = el('span', { className: 'text', textContent: t.text });
-  text.addEventListener('click', () => !t.done && edit(li, t));
 
   li.append(check, text);
   if (t.due) {
