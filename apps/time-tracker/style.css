@@ -44,20 +44,6 @@ main {
 
 .toggle:hover { background: rgb(var(--accent) / 0.1); }
 
-.state {
-  flex: none;
-  width: 1.6rem;
-  height: 1.6rem;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: rgb(var(--accent) / 0.15);
-  color: rgb(var(--accent));
-  font-size: 0.75rem;
-}
-
-.running .state { background: var(--primary); color: #fff; }
-
 .time {
   font-variant-numeric: tabular-nums;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
