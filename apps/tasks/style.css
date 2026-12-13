@@ -41,10 +41,9 @@ main {
   min-width: 0;
   padding: 0.4rem 0;
   overflow-wrap: anywhere;
-  cursor: text;
 }
 
-.done .text { color: var(--muted); text-decoration: line-through; cursor: default; }
+.done .text { color: var(--muted); text-decoration: line-through; }
 
 .due {
   flex: none;
